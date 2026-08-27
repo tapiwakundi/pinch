@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Source Serif 4", ui-serif, Georgia, serif;
+  --color-cream: #f6f3ee;
+  --color-ink: #2a2a2a;
+  --color-muted: #8b8b8b;
+  --color-label: #6ba3c7;
+  --color-orange: #f15a24;
+  --color-purple: #6d4aff;
+  --color-star: #f5c518;
+  --color-tag: #7cb87c;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+.card {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgba(36, 28, 21, 0.06), 0 8px 24px rgba(36, 28, 21, 0.04);
+}
+
+.section-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--color-label);
+}
+
+button,
+a,
+input,
+textarea {
+  font-family: inherit;
+}

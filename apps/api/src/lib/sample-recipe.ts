@@ -1,0 +1,86 @@
+import type { ExtractedRecipe } from "./extract-recipe.js";
+
+export const SAMPLE_RECIPE: ExtractedRecipe = {
+  title: "Red Velvet Cake with Cream Cheese Frosting",
+  description:
+    "A classic red velvet layer cake with tangy cream cheese frosting.",
+  imageUrl:
+    "https://images.unsplash.com/photo-1586788144593-04b1763d4f1f?auto=format&fit=crop&w=800&q=80",
+  prepTimeMinutes: 30,
+  cookTimeMinutes: 30,
+  servings: 12,
+  cookbooks: ["Dessert"],
+  ingredients: [
+    {
+      amount: 3,
+      unit: "cups",
+      grams: 360,
+      name: "cake flour",
+      note: "sifted",
+    },
+    { amount: 1, unit: "tsp", grams: 4, name: "baking soda", note: null },
+    { amount: 2, unit: "tbsp", grams: 12, name: "cocoa powder", note: null },
+    { amount: 0.5, unit: "tsp", grams: 3, name: "salt", note: null },
+    {
+      amount: 0.5,
+      unit: "cup",
+      grams: 113,
+      name: "unsalted butter",
+      note: "softened",
+    },
+    {
+      amount: 1.5,
+      unit: "cups",
+      grams: 300,
+      name: "granulated sugar",
+      note: null,
+    },
+    { amount: 2, unit: null, grams: null, name: "large eggs", note: null },
+    {
+      amount: 1,
+      unit: "cup",
+      grams: 240,
+      name: "buttermilk",
+      note: "room temperature",
+    },
+    {
+      amount: 2,
+      unit: "tbsp",
+      grams: null,
+      name: "red food coloring",
+      note: null,
+    },
+    { amount: 1, unit: "tsp", grams: 5, name: "vanilla extract", note: null },
+    { amount: 1, unit: "tsp", grams: 5, name: "white vinegar", note: null },
+    {
+      amount: 16,
+      unit: "oz",
+      grams: 454,
+      name: "cream cheese",
+      note: "softened",
+    },
+    {
+      amount: 0.5,
+      unit: "cup",
+      grams: 113,
+      name: "butter",
+      note: "for frosting",
+    },
+    {
+      amount: 4,
+      unit: "cups",
+      grams: 480,
+      name: "powdered sugar",
+      note: null,
+    },
+  ],
+  instructions: [
+    "Preheat the oven to 350°F (175°C). Grease and flour two 9-inch cake pans.",
+    "Whisk the cake flour, baking soda, cocoa powder, and salt together in a bowl.",
+    "Cream the butter and sugar until light and fluffy, then beat in the eggs one at a time.",
+    "Stir the buttermilk, food coloring, vanilla, and vinegar together. Add the dry ingredients in three additions, alternating with the buttermilk mixture.",
+    "Divide the batter between the pans and bake for 28–32 minutes, until a toothpick comes out clean.",
+    "Cool the cakes completely. Beat cream cheese and butter until smooth, then mix in powdered sugar and vanilla.",
+    "Frost the cooled layers, chill for 20 minutes, then slice and serve.",
+  ],
+};
