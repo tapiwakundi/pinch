@@ -91,9 +91,14 @@ Rules:
 - Put each section's own ingredients and steps in that section. Do not mix frosting ingredients into the cake list.
 - If there are no sub-recipes, return one section with name null.
 - cookbooks should be 1-3 short category names like "Dessert", "Dinner", "Baking"
+- Copy amount and unit exactly as the source wrote them. Do not change the original unit.
 - amount should be a number (use decimals for fractions: 0.5 for 1/2, 0.25 for 1/4)
 - unit is the original unit (cups, tbsp, tsp, oz, etc.) or null
-- grams is a best-effort metric conversion when useful, otherwise null
+- grams is an optional weight equivalent. Only fill it for cups or ounces (including fl oz). Use the ingredient's density, never treat every cup as 240 g of water.
+  Method for volume (cups / fl oz): convert to ml first (1 US cup = 240 ml, 1 fl oz = 30 ml), then grams = ml × density g/ml.
+  Examples: canola/vegetable oil ~0.92 g/ml so 1 cup ≈ 221 g; all-purpose flour ~0.53 g/ml so 1 cup ≈ 125 g; granulated sugar ~0.85 g/ml so 1 cup ≈ 200 g; butter ~0.96 g/ml so 1 cup ≈ 227 g; water/milk ~1.0 so 1 cup ≈ 240 g.
+  For weight ounces (oz by mass): grams = oz × 28.35. That is not a density conversion.
+  If you do not know a reasonable density, set grams to null. Never guess water density for oils, flours, or sugars.
 - instructions are individual cooking steps, no numbering prefix
 - In every instruction, wrap each ingredient mention in this markup:
   [[exact ingredient name|text as it appears in the step]]

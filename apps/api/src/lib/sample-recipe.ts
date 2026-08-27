@@ -14,7 +14,6 @@ export const SAMPLE_RECIPE: ExtractedRecipe = {
     {
       amount: 3,
       unit: "cups",
-      grams: 360,
       name: "cake flour",
       note: "sifted",
       section: null,
@@ -22,7 +21,6 @@ export const SAMPLE_RECIPE: ExtractedRecipe = {
     {
       amount: 1,
       unit: "tsp",
-      grams: 4,
       name: "baking soda",
       note: null,
       section: null,
@@ -30,7 +28,6 @@ export const SAMPLE_RECIPE: ExtractedRecipe = {
     {
       amount: 2,
       unit: "tbsp",
-      grams: 12,
       name: "cocoa powder",
       note: null,
       section: null,
@@ -38,7 +35,6 @@ export const SAMPLE_RECIPE: ExtractedRecipe = {
     {
       amount: 0.5,
       unit: "tsp",
-      grams: 3,
       name: "salt",
       note: null,
       section: null,
@@ -46,7 +42,6 @@ export const SAMPLE_RECIPE: ExtractedRecipe = {
     {
       amount: 0.5,
       unit: "cup",
-      grams: 113,
       name: "unsalted butter",
       note: "softened",
       section: null,
@@ -54,7 +49,6 @@ export const SAMPLE_RECIPE: ExtractedRecipe = {
     {
       amount: 1.5,
       unit: "cups",
-      grams: 300,
       name: "granulated sugar",
       note: null,
       section: null,
@@ -62,7 +56,6 @@ export const SAMPLE_RECIPE: ExtractedRecipe = {
     {
       amount: 2,
       unit: null,
-      grams: null,
       name: "large eggs",
       note: null,
       section: null,
@@ -70,7 +63,6 @@ export const SAMPLE_RECIPE: ExtractedRecipe = {
     {
       amount: 1,
       unit: "cup",
-      grams: 240,
       name: "buttermilk",
       note: "room temperature",
       section: null,
@@ -78,7 +70,6 @@ export const SAMPLE_RECIPE: ExtractedRecipe = {
     {
       amount: 2,
       unit: "tbsp",
-      grams: null,
       name: "red food coloring",
       note: null,
       section: null,
@@ -86,7 +77,6 @@ export const SAMPLE_RECIPE: ExtractedRecipe = {
     {
       amount: 1,
       unit: "tsp",
-      grams: 5,
       name: "vanilla extract",
       note: null,
       section: null,
@@ -94,7 +84,6 @@ export const SAMPLE_RECIPE: ExtractedRecipe = {
     {
       amount: 1,
       unit: "tsp",
-      grams: 5,
       name: "white vinegar",
       note: null,
       section: null,
@@ -102,7 +91,6 @@ export const SAMPLE_RECIPE: ExtractedRecipe = {
     {
       amount: 16,
       unit: "oz",
-      grams: 452,
       name: "full-fat brick cream cheese",
       note: "softened to room temperature",
       section: "Cream Cheese Frosting",
@@ -110,7 +98,6 @@ export const SAMPLE_RECIPE: ExtractedRecipe = {
     {
       amount: 0.75,
       unit: "cup",
-      grams: 170,
       name: "unsalted butter",
       note: "softened to room temperature",
       section: "Cream Cheese Frosting",
@@ -118,7 +105,6 @@ export const SAMPLE_RECIPE: ExtractedRecipe = {
     {
       amount: 5,
       unit: "cups",
-      grams: 600,
       name: "powdered sugar",
       note: null,
       section: "Cream Cheese Frosting",
@@ -126,7 +112,6 @@ export const SAMPLE_RECIPE: ExtractedRecipe = {
     {
       amount: 1.5,
       unit: "tsp",
-      grams: 7,
       name: "pure vanilla extract",
       note: null,
       section: "Cream Cheese Frosting",
@@ -134,7 +119,6 @@ export const SAMPLE_RECIPE: ExtractedRecipe = {
     {
       amount: null,
       unit: "pinch",
-      grams: null,
       name: "salt",
       note: "to taste",
       section: "Cream Cheese Frosting",

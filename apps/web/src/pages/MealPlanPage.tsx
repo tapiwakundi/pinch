@@ -18,7 +18,7 @@ export function MealPlanPage() {
   const days = Array.from({ length: 7 }, (_, index) => addDaysIso(index));
 
   return (
-    <div className="pr-28">
+    <div>
       <h1 className="font-serif text-3xl">Meal Plan</h1>
       <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
         {days.map((date) => {

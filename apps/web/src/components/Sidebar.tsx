@@ -1,103 +1,102 @@
+import { useState } from "react";
 import {
   Bookmark,
+  BookOpen,
   CalendarDays,
+  ChevronLeft,
+  ChevronRight,
   LogOut,
-  Menu,
   Plus,
-  Puzzle,
   Settings,
   ShoppingCart,
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { logOut } from "../lib/auth-client";
-import type { Usage } from "../lib/types";
 
 const nav = [
+  { to: "/", label: "Recipes", icon: BookOpen },
   { to: "/cookbooks", label: "Cookbooks", icon: Bookmark },
   { to: "/meal-plan", label: "Meal Plan", icon: CalendarDays },
   { to: "/groceries", label: "Groceries", icon: ShoppingCart },
 ];
 
 type Props = {
-  usage?: Usage;
   onAdd: () => void;
 };
 
-export function Sidebar({ usage, onAdd }: Props) {
-  return (
-    <aside className="sticky top-0 flex h-screen w-[92px] shrink-0 flex-col items-center border-r border-black/5 bg-cream py-4">
-      <NavLink
-        to="/"
-        className="flex h-9 w-9 items-center justify-center rounded-lg text-ink/70 hover:bg-white"
-        title="Library"
-      >
-        <Menu size={20} />
-      </NavLink>
+export function Sidebar({ onAdd }: Props) {
+  const [expanded, setExpanded] = useState(true);
 
+  return (
+    <aside
+      className={`sticky top-0 flex h-screen shrink-0 flex-col border-r border-black/5 bg-cream py-4 transition-[width] duration-200 ${
+        expanded ? "w-56 px-3" : "w-16 items-center px-2"
+      }`}
+    >
       <button
         type="button"
         onClick={onAdd}
-        className="mt-4 flex h-12 w-12 items-center justify-center rounded-full bg-orange text-white shadow-[0_8px_16px_rgba(241,90,36,0.28)] hover:brightness-105"
+        className={`flex h-12 w-12 items-center justify-center rounded-full bg-orange text-white shadow-[0_8px_16px_rgba(241,90,36,0.28)] hover:brightness-105 ${
+          expanded ? "ml-1" : ""
+        }`}
         title="Add recipe"
       >
         <Plus size={26} />
       </button>
 
-      {usage ? (
-        <div className="mt-3 rounded-lg bg-white px-2 py-1.5 text-center shadow-sm">
-          <p className="text-[11px] font-semibold leading-tight text-ink">
-            {usage.remaining} / {usage.limit}
-          </p>
-          <p className="text-[10px] text-muted">remaining</p>
-        </div>
-      ) : null}
-
-      <nav className="mt-6 flex flex-col items-center gap-5">
+      <nav className={`mt-6 flex flex-col gap-1 ${expanded ? "w-full" : "items-center"}`}>
         {nav.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
+            end={item.to === "/"}
+            title={item.label}
             className={({ isActive }) =>
-              `flex w-[72px] flex-col items-center gap-1 text-[11px] ${
-                isActive ? "text-ink" : "text-muted hover:text-ink"
-              }`
+              `flex items-center rounded-xl text-sm ${
+                expanded ? "h-11 gap-3 px-3" : "h-10 w-10 justify-center"
+              } ${isActive ? "bg-white text-ink" : "text-muted hover:bg-white/70 hover:text-ink"}`
             }
           >
-            <item.icon size={20} />
-            {item.label}
+            <item.icon size={20} className="shrink-0" />
+            {expanded ? <span className="truncate">{item.label}</span> : null}
           </NavLink>
         ))}
       </nav>
 
-      <div className="mt-auto flex flex-col items-center gap-5 pb-2">
-        <a
-          href="https://chromewebstore.google.com"
-          target="_blank"
-          rel="noreferrer"
-          className="flex w-[72px] flex-col items-center gap-1 text-[11px] text-muted hover:text-ink"
-        >
-          <Puzzle size={20} />
-          Extension
-        </a>
+      <div className={`mt-auto flex flex-col gap-1 pb-1 ${expanded ? "w-full" : "items-center"}`}>
         <button
           type="button"
           onClick={() => logOut()}
-          className="flex w-[72px] flex-col items-center gap-1 text-[11px] text-muted hover:text-ink"
+          title="Log out"
+          className={`flex items-center rounded-xl text-sm text-muted hover:bg-white/70 hover:text-ink ${
+            expanded ? "h-11 gap-3 px-3" : "h-10 w-10 justify-center"
+          }`}
         >
-          <LogOut size={20} />
-          Log out
+          <LogOut size={20} className="shrink-0" />
+          {expanded ? "Log out" : null}
         </button>
         <NavLink
           to="/settings"
+          title="Settings"
           className={({ isActive }) =>
-            `flex w-[72px] flex-col items-center gap-1 text-[11px] ${
-              isActive ? "text-ink" : "text-muted hover:text-ink"
-            }`
+            `flex items-center rounded-xl text-sm ${
+              expanded ? "h-11 gap-3 px-3" : "h-10 w-10 justify-center"
+            } ${isActive ? "bg-white text-ink" : "text-muted hover:bg-white/70 hover:text-ink"}`
           }
         >
-          <Settings size={20} />
-          Settings
+          <Settings size={20} className="shrink-0" />
+          {expanded ? "Settings" : null}
         </NavLink>
+        <button
+          type="button"
+          onClick={() => setExpanded((value) => !value)}
+          title={expanded ? "Minimize sidebar" : "Expand sidebar"}
+          className={`mt-1 flex h-10 items-center rounded-xl text-muted hover:bg-white hover:text-ink ${
+            expanded ? "w-full justify-end px-3" : "w-10 justify-center"
+          }`}
+        >
+          {expanded ? <ChevronLeft size={20} /> : <ChevronRight size={20} />}
+        </button>
       </div>
     </aside>
   );

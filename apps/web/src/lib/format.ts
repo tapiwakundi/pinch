@@ -33,17 +33,22 @@ export function prettyNumber(value: number) {
 export function formatIngredientAmount(
   amount: number | null,
   unit: string | null,
-  grams: number | null,
   scale: number,
-  metric: boolean,
 ) {
-  if (metric && grams != null) {
-    return `${Math.round(grams * scale)} g`;
-  }
-
   if (amount == null) return unit ?? "";
   const scaled = amount * scale;
   return [prettyNumber(scaled), unit].filter(Boolean).join(" ");
+}
+
+const VOLUME_OR_OUNCE = /^(cups?|c|fl\.?\s*oz|fluid ounces?|ounces?|oz)$/i;
+
+export function formatGrams(
+  grams: number | null | undefined,
+  unit: string | null,
+  scale: number,
+) {
+  if (grams == null || !VOLUME_OR_OUNCE.test(unit?.trim() ?? "")) return "";
+  return `${Math.round(grams * scale)} g`;
 }
 
 export function todayIso() {

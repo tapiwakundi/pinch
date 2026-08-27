@@ -21,7 +21,7 @@ export function CookbooksPage() {
   }, []);
 
   return (
-    <div className="pr-28">
+    <div>
       <h1 className="font-serif text-3xl">Cookbooks</h1>
       <form
         className="mt-4 flex max-w-md gap-2"

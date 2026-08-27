@@ -7,14 +7,13 @@ import {
   Minus,
   Pencil,
   Plus,
-  RefreshCw,
   Smartphone,
   Star,
   X,
 } from "lucide-react";
 import { InstructionText } from "../components/InstructionText";
 import { api } from "../lib/api";
-import { addDaysIso, formatIngredientAmount, formatMinutes } from "../lib/format";
+import { addDaysIso, formatGrams, formatIngredientAmount, formatMinutes } from "../lib/format";
 import { ingredientEmoji } from "../lib/ingredient-icon";
 import { groupBySection } from "../lib/sections";
 import type { Ingredient, Recipe } from "../lib/types";
@@ -25,7 +24,6 @@ export function RecipePage() {
   const [recipe, setRecipe] = useState<Recipe | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [servings, setServings] = useState(1);
-  const [metric, setMetric] = useState(false);
   const [note, setNote] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobile, setMobile] = useState(false);
@@ -67,7 +65,7 @@ export function RecipePage() {
   if (!recipe) return <p className="pt-20 text-muted">Loading recipe…</p>;
 
   return (
-    <div className={`pr-28 ${mobile ? "mx-auto max-w-[430px] pr-0" : ""}`}>
+    <div className={mobile ? "mx-auto max-w-[430px]" : undefined}>
       <section className="card p-5">
         <div className="flex items-start gap-5">
           <div className="h-28 w-28 shrink-0 overflow-hidden rounded-xl bg-[#eeeae3]">
@@ -294,28 +292,18 @@ export function RecipePage() {
 
           <section className="card p-5">
             <h2 className="section-label">INGREDIENTS</h2>
-            <div className="mt-3 flex items-center justify-between">
-              <div className="flex items-center gap-2 text-sm">
-                <RoundButton
-                  onClick={() => setServings((value) => Math.max(1, value - 1))}
-                >
-                  <Minus size={12} />
-                </RoundButton>
-                <span>
-                  <strong>{servings}</strong> servings
-                </span>
-                <RoundButton onClick={() => setServings((value) => value + 1)}>
-                  <Plus size={12} />
-                </RoundButton>
-              </div>
-              <button
-                type="button"
-                onClick={() => setMetric((value) => !value)}
-                className="inline-flex items-center gap-1 rounded-full border border-black/10 px-3 py-1 text-sm"
+            <div className="mt-3 flex items-center gap-2 text-sm">
+              <RoundButton
+                onClick={() => setServings((value) => Math.max(1, value - 1))}
               >
-                <RefreshCw size={12} />
-                Convert
-              </button>
+                <Minus size={12} />
+              </RoundButton>
+              <span>
+                <strong>{servings}</strong> servings
+              </span>
+              <RoundButton onClick={() => setServings((value) => value + 1)}>
+                <Plus size={12} />
+              </RoundButton>
             </div>
             <div className="mt-4 space-y-6">
               {groupBySection(recipe.ingredients).map((group) => (
@@ -329,7 +317,6 @@ export function RecipePage() {
                         key={item.id}
                         item={item}
                         scale={scale}
-                        metric={metric}
                       />
                     ))}
                   </ul>
@@ -361,7 +348,6 @@ export function RecipePage() {
                         ingredients={recipe.ingredients}
                         section={group.name}
                         scale={scale}
-                        metric={metric}
                       />
                     </li>
                   ))}
@@ -384,23 +370,12 @@ export function RecipePage() {
 function IngredientRow({
   item,
   scale,
-  metric,
 }: {
   item: Ingredient;
   scale: number;
-  metric: boolean;
 }) {
-  const amount = formatIngredientAmount(
-    item.amount,
-    item.unit,
-    item.grams,
-    scale,
-    metric,
-  );
-  const extra =
-    !metric && item.grams != null
-      ? ` (${Math.round(item.grams * scale)} g)`
-      : "";
+  const amount = formatIngredientAmount(item.amount, item.unit, scale);
+  const grams = formatGrams(item.grams, item.unit, scale);
 
   return (
     <li className="flex items-start gap-3 text-lg leading-7">
@@ -411,7 +386,7 @@ function IngredientRow({
         {amount ? (
           <strong>
             {amount}
-            {extra}{" "}
+            {grams ? ` (${grams})` : ""}{" "}
           </strong>
         ) : null}
         {item.name}

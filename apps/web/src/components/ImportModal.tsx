@@ -5,12 +5,11 @@ import type { Recipe } from "../lib/types";
 
 type Props = {
   open: boolean;
-  remaining: number;
   onClose: () => void;
   onImported: (recipe: Recipe) => void;
 };
 
-export function ImportModal({ open, remaining, onClose, onImported }: Props) {
+export function ImportModal({ open, onClose, onImported }: Props) {
   const [url, setUrl] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -79,11 +78,11 @@ export function ImportModal({ open, remaining, onClose, onImported }: Props) {
           {error ? <p className="text-sm text-orange">{error}</p> : null}
           <button
             type="submit"
-            disabled={loading || remaining <= 0}
+            disabled={loading}
             className="flex w-full items-center justify-center gap-2 rounded-full bg-orange px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
           >
             {loading ? <LoaderCircle size={16} className="animate-spin" /> : null}
-            {remaining <= 0 ? "No imports remaining" : "Import recipe"}
+            Import recipe
           </button>
         </form>
 

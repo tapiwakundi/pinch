@@ -44,12 +44,6 @@ export type RecipeSummary = Omit<Recipe, "ingredients" | "instructions"> & {
   cookbooks?: Cookbook[];
 };
 
-export type Usage = {
-  used: number;
-  remaining: number;
-  limit: number;
-};
-
 export type GroceryItem = {
   id: string;
   name: string;

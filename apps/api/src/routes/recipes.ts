@@ -7,7 +7,6 @@ import { requireAuth } from "../middleware.js";
 import { extractRecipeFromPage } from "../lib/extract-recipe.js";
 import {
   assignCookbooks,
-  countUserRecipes,
   getRecipeById,
   listRecipes,
   saveExtractedRecipe,
@@ -17,19 +16,15 @@ import { fetchRecipePage } from "../lib/scrape.js";
 
 export const recipesRouter = Router();
 
-const importLimit = Number(process.env.FREE_IMPORT_LIMIT ?? 5);
-
 recipesRouter.use(requireAuth);
 
 recipesRouter.get("/", async (req, res) => {
   const items = await listRecipes(req.user!.id);
-  const used = items.length;
   res.json({
     recipes: items.map((recipe) => ({
       ...recipe,
       cookbooks: recipe.cookbookLinks.map((link) => link.cookbook),
     })),
-    usage: { used, remaining: Math.max(importLimit - used, 0), limit: importLimit },
   });
 });
 
@@ -46,14 +41,6 @@ recipesRouter.post("/import", async (req, res) => {
   const parsed = z.object({ url: z.string().url() }).safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "A valid recipe URL is required" });
-    return;
-  }
-
-  const used = await countUserRecipes(req.user!.id);
-  if (used >= importLimit) {
-    res.status(403).json({
-      error: `Free plan includes ${importLimit} recipes. Delete one to import another.`,
-    });
     return;
   }
 
@@ -75,14 +62,6 @@ recipesRouter.post("/import", async (req, res) => {
 });
 
 recipesRouter.post("/sample", async (req, res) => {
-  const used = await countUserRecipes(req.user!.id);
-  if (used >= importLimit) {
-    res.status(403).json({
-      error: `Free plan includes ${importLimit} recipes. Delete one to add another.`,
-    });
-    return;
-  }
-
   const id = await saveExtractedRecipe(
     req.user!.id,
     "https://pinch.local/sample/red-velvet-cake",

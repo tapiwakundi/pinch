@@ -4,7 +4,6 @@ import type {
   MealPlanItem,
   Recipe,
   RecipeSummary,
-  Usage,
 } from "./types";
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
@@ -36,7 +35,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 
 export const api = {
   listRecipes: () =>
-    request<{ recipes: RecipeSummary[]; usage: Usage }>("/api/recipes"),
+    request<{ recipes: RecipeSummary[] }>("/api/recipes"),
   getRecipe: (id: string) => request<Recipe>(`/api/recipes/${id}`),
   importRecipe: (url: string) =>
     request<Recipe>("/api/recipes/import", {

@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { formatIngredientAmount } from "../lib/format";
+import { formatGrams, formatIngredientAmount } from "../lib/format";
 import { splitInstructionText } from "../lib/highlight-ingredients";
 import type { Ingredient } from "../lib/types";
 
@@ -8,7 +8,6 @@ type Props = {
   ingredients: Ingredient[];
   section: string | null;
   scale: number;
-  metric: boolean;
 };
 
 export function InstructionText({
@@ -16,7 +15,6 @@ export function InstructionText({
   ingredients,
   section,
   scale,
-  metric,
 }: Props) {
   const parts = useMemo(
     () => splitInstructionText(text, ingredients, section),
@@ -33,16 +31,17 @@ export function InstructionText({
         const amount = formatIngredientAmount(
           part.ingredient.amount,
           part.ingredient.unit,
-          part.ingredient.grams,
           scale,
-          metric,
         );
-        const extra =
-          !metric && part.ingredient.grams != null
-            ? ` (${Math.round(part.ingredient.grams * scale)} g)`
-            : "";
+        const grams = formatGrams(
+          part.ingredient.grams,
+          part.ingredient.unit,
+          scale,
+        );
         const label = amount
-          ? `${amount}${extra}`
+          ? grams
+            ? `${amount} (${grams})`
+            : amount
           : part.ingredient.note || part.ingredient.name;
 
         return (

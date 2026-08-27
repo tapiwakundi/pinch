@@ -14,7 +14,7 @@ export function GroceriesPage() {
   }, []);
 
   return (
-    <div className="pr-28">
+    <div>
       <div className="mb-5 flex items-center justify-between">
         <h1 className="font-serif text-3xl">Groceries</h1>
         {items.length ? (

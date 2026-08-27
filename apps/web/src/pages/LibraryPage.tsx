@@ -2,11 +2,10 @@ import { useEffect, useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import { Plus } from "lucide-react";
 import { api } from "../lib/api";
-import type { RecipeSummary, Usage } from "../lib/types";
+import type { RecipeSummary } from "../lib/types";
 
 type Outlet = {
   openImport: () => void;
-  usage?: Usage;
 };
 
 export function LibraryPage() {
@@ -45,7 +44,7 @@ export function LibraryPage() {
   }
 
   return (
-    <div className="pr-28">
+    <div>
       <h1 className="mb-5 font-serif text-3xl">Recipes</h1>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {recipes.map((recipe) => (

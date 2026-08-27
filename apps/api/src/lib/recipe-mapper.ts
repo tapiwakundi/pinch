@@ -1,4 +1,4 @@
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import {
   cookbooks,
   ingredients,
@@ -140,10 +140,3 @@ export async function listRecipes(userId: string) {
   });
 }
 
-export async function countUserRecipes(userId: string) {
-  const [row] = await db
-    .select({ count: sql<number>`count(*)::int` })
-    .from(recipes)
-    .where(eq(recipes.userId, userId));
-  return row?.count ?? 0;
-}
