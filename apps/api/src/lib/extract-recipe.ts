@@ -2,6 +2,20 @@ import OpenAI from "openai";
 import { z } from "zod";
 import type { PageContent } from "./scrape.js";
 
+const ingredientSchema = z.object({
+  amount: z.number().nullable(),
+  unit: z.string().nullable(),
+  grams: z.number().nullable().optional(),
+  name: z.string(),
+  note: z.string().nullable().optional(),
+});
+
+const sectionSchema = z.object({
+  name: z.string().nullable(),
+  ingredients: z.array(ingredientSchema).optional().default([]),
+  instructions: z.array(z.string().min(1)).optional().default([]),
+});
+
 const extractedRecipeSchema = z.object({
   title: z.string().min(1),
   description: z.string().nullable().optional(),
@@ -10,21 +24,29 @@ const extractedRecipeSchema = z.object({
   cookTimeMinutes: z.number().int().nonnegative().nullable().optional(),
   servings: z.number().int().positive().default(4),
   cookbooks: z.array(z.string()).default([]),
-  ingredients: z
-    .array(
-      z.object({
-        amount: z.number().nullable(),
-        unit: z.string().nullable(),
-        grams: z.number().nullable().optional(),
-        name: z.string(),
-        note: z.string().nullable().optional(),
-      }),
-    )
-    .min(1),
-  instructions: z.array(z.string().min(1)).min(1),
+  sections: z.array(sectionSchema).min(1),
 });
 
-export type ExtractedRecipe = z.infer<typeof extractedRecipeSchema>;
+export type ExtractedIngredient = z.infer<typeof ingredientSchema> & {
+  section: string | null;
+};
+
+export type ExtractedInstruction = {
+  text: string;
+  section: string | null;
+};
+
+export type ExtractedRecipe = {
+  title: string;
+  description?: string | null;
+  imageUrl?: string | null;
+  prepTimeMinutes?: number | null;
+  cookTimeMinutes?: number | null;
+  servings: number;
+  cookbooks: string[];
+  ingredients: ExtractedIngredient[];
+  instructions: ExtractedInstruction[];
+};
 
 export async function extractRecipeFromPage(
   page: PageContent,
@@ -53,16 +75,35 @@ Return a single JSON object with this exact shape:
   "cookTimeMinutes": number | null,
   "servings": number,
   "cookbooks": string[],
-  "ingredients": [{ "amount": number | null, "unit": string | null, "grams": number | null, "name": string, "note": string | null }],
-  "instructions": string[]
+  "sections": [
+    {
+      "name": string | null,
+      "ingredients": [{ "amount": number | null, "unit": string | null, "grams": number | null, "name": string, "note": string | null }],
+      "instructions": string[]
+    }
+  ]
 }
 
 Rules:
+- Split the recipe into sections whenever the source has a separate component that is made on its own: frosting, icing, glaze, sauce, filling, topping, dressing, marinade, rub, brine, ganache, streusel, etc.
+- The first section is the main recipe. Use name null for that section, or a short name like "Cake" / "Pasta" if the source labels it.
+- Later sections MUST have a clear title copied from the source when possible, e.g. "Cream Cheese Frosting", "Tomato Sauce".
+- Put each section's own ingredients and steps in that section. Do not mix frosting ingredients into the cake list.
+- If there are no sub-recipes, return one section with name null.
 - cookbooks should be 1-3 short category names like "Dessert", "Dinner", "Baking"
 - amount should be a number (use decimals for fractions: 0.5 for 1/2, 0.25 for 1/4)
 - unit is the original unit (cups, tbsp, tsp, oz, etc.) or null
 - grams is a best-effort metric conversion when useful, otherwise null
 - instructions are individual cooking steps, no numbering prefix
+- In every instruction, wrap each ingredient mention in this markup:
+  [[exact ingredient name|text as it appears in the step]]
+  The left side MUST be the exact "name" from THAT SAME section's ingredients list.
+  Never point a cake/main step at a frosting/sauce ingredient, even if both are named butter.
+  The right side is the words shown in the sentence.
+  Example: "Beat the [[full-fat brick cream cheese|cream cheese]] and [[unsalted butter|butter]] until smooth."
+  If the step already uses the full ingredient name, you can write [[cake flour]].
+  Mark every mention, including short words like butter, sugar, salt, eggs, and cream cheese.
+  Do not mark cookware, verbs, or generic words like "frosting" unless it is an ingredient.
 - prefer the page's own recipe image URL if present
 - if the page is not a recipe, still extract the closest food recipe you can find`,
       },
@@ -85,8 +126,42 @@ Rules:
   }
 
   const parsed = extractedRecipeSchema.parse(JSON.parse(raw));
-  if (!parsed.imageUrl && page.imageUrl) {
-    parsed.imageUrl = page.imageUrl;
+  const normalized = flattenSections(parsed);
+  if (!normalized.imageUrl && page.imageUrl) {
+    normalized.imageUrl = page.imageUrl;
   }
-  return parsed;
+  return normalized;
+}
+
+function flattenSections(
+  parsed: z.infer<typeof extractedRecipeSchema>,
+): ExtractedRecipe {
+  const ingredients: ExtractedIngredient[] = [];
+  const instructions: ExtractedInstruction[] = [];
+
+  for (const section of parsed.sections) {
+    const name = section.name?.trim() || null;
+    for (const item of section.ingredients) {
+      ingredients.push({ ...item, section: name });
+    }
+    for (const text of section.instructions) {
+      instructions.push({ text, section: name });
+    }
+  }
+
+  if (!ingredients.length || !instructions.length) {
+    throw new Error("Recipe was missing ingredients or instructions");
+  }
+
+  return {
+    title: parsed.title,
+    description: parsed.description,
+    imageUrl: parsed.imageUrl,
+    prepTimeMinutes: parsed.prepTimeMinutes,
+    cookTimeMinutes: parsed.cookTimeMinutes,
+    servings: parsed.servings,
+    cookbooks: parsed.cookbooks,
+    ingredients,
+    instructions,
+  };
 }

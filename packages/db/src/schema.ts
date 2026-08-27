@@ -89,6 +89,7 @@ export const ingredients = pgTable("ingredients", {
   grams: doublePrecision("grams"),
   name: text("name").notNull(),
   note: text("note"),
+  section: text("section"),
   position: integer("position").notNull(),
 });
 
@@ -99,6 +100,7 @@ export const instructions = pgTable("instructions", {
     .references(() => recipes.id, { onDelete: "cascade" }),
   step: integer("step").notNull(),
   text: text("text").notNull(),
+  section: text("section"),
 });
 
 export const cookbooks = pgTable("cookbooks", {

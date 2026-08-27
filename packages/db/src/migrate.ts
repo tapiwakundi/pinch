@@ -124,6 +124,9 @@ await sql`CREATE TABLE IF NOT EXISTS "meal_plan_items" (
   "meal" text NOT NULL DEFAULT 'dinner'
 )`;
 
+await sql`ALTER TABLE "ingredients" ADD COLUMN IF NOT EXISTS "section" text`;
+await sql`ALTER TABLE "instructions" ADD COLUMN IF NOT EXISTS "section" text`;
+
 const tables = await sql`SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY table_name`;
 console.log(
   "tables ready:",

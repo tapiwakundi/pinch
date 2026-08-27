@@ -11,6 +11,7 @@ export type Ingredient = {
   grams: number | null;
   name: string;
   note: string | null;
+  section: string | null;
   position: number;
 };
 
@@ -18,6 +19,7 @@ export type Instruction = {
   id: string;
   step: number;
   text: string;
+  section: string | null;
 };
 
 export type Recipe = {

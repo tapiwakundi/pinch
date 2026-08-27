@@ -41,7 +41,7 @@ export function formatIngredientAmount(
     return `${Math.round(grams * scale)} g`;
   }
 
-  if (amount == null) return "";
+  if (amount == null) return unit ?? "";
   const scaled = amount * scale;
   return [prettyNumber(scaled), unit].filter(Boolean).join(" ");
 }

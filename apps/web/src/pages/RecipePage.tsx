@@ -12,10 +12,12 @@ import {
   Star,
   X,
 } from "lucide-react";
+import { InstructionText } from "../components/InstructionText";
 import { api } from "../lib/api";
 import { addDaysIso, formatIngredientAmount, formatMinutes } from "../lib/format";
 import { ingredientEmoji } from "../lib/ingredient-icon";
-import type { Recipe } from "../lib/types";
+import { groupBySection } from "../lib/sections";
+import type { Ingredient, Recipe } from "../lib/types";
 
 export function RecipePage() {
   const { id } = useParams<{ id: string }>();
@@ -264,7 +266,7 @@ export function RecipePage() {
         />
       </section>
 
-      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <div className="space-y-4">
           <section className="card p-5">
             <div className="mb-3 flex items-center justify-between">
@@ -315,55 +317,58 @@ export function RecipePage() {
                 Convert
               </button>
             </div>
-            <ul className="mt-4 space-y-3">
-              {recipe.ingredients.map((item) => {
-                const amount = formatIngredientAmount(
-                  item.amount,
-                  item.unit,
-                  item.grams,
-                  scale,
-                  metric,
-                );
-                const extra =
-                  !metric && item.grams != null
-                    ? ` (${Math.round(item.grams * scale)} g)`
-                    : "";
-                return (
-                  <li key={item.id} className="flex items-start gap-3 text-sm">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#f3f1ec] text-sm">
-                      {ingredientEmoji(item.name)}
-                    </span>
-                    <span>
-                      {amount ? (
-                        <strong>
-                          {amount}
-                          {extra}{" "}
-                        </strong>
-                      ) : null}
-                      {item.name}
-                      {item.note ? (
-                        <span className="text-muted">, {item.note}</span>
-                      ) : null}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
+            <div className="mt-4 space-y-6">
+              {groupBySection(recipe.ingredients).map((group) => (
+                <div key={group.name ?? "main"}>
+                  {group.name ? (
+                    <h3 className="mb-3 font-serif text-3xl">{group.name}</h3>
+                  ) : null}
+                  <ul className="space-y-4">
+                    {group.items.map((item) => (
+                      <IngredientRow
+                        key={item.id}
+                        item={item}
+                        scale={scale}
+                        metric={metric}
+                      />
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
           </section>
         </div>
 
         <section className="card p-5">
           <h2 className="section-label">INSTRUCTIONS</h2>
-          <ol className="mt-4 space-y-5">
-            {recipe.instructions.map((step) => (
-              <li key={step.id} className="flex gap-3 text-[15px] leading-7">
-                <span className="w-5 shrink-0 font-semibold text-muted">
-                  {step.step}
-                </span>
-                <span>{step.text}</span>
-              </li>
+          <div className="mt-4 space-y-6">
+            {groupBySection(recipe.instructions).map((group) => (
+              <div key={group.name ?? "main"}>
+                {group.name ? (
+                  <h3 className="mb-3 font-serif text-3xl">{group.name}</h3>
+                ) : null}
+                <ol className="space-y-7">
+                  {group.items.map((step, index) => (
+                    <li
+                      key={step.id}
+                      className="flex gap-3 text-[22px] leading-9"
+                    >
+                      <span className="w-7 shrink-0 font-semibold text-muted">
+                        {index + 1}
+                      </span>
+                      <InstructionText
+                        text={step.text}
+                        ingredients={recipe.ingredients}
+                        section={group.name}
+                        scale={scale}
+                        metric={metric}
+                      />
+                    </li>
+                  ))}
+                </ol>
+              </div>
             ))}
-          </ol>
+          </div>
         </section>
       </div>
 
@@ -373,6 +378,46 @@ export function RecipePage() {
         </div>
       ) : null}
     </div>
+  );
+}
+
+function IngredientRow({
+  item,
+  scale,
+  metric,
+}: {
+  item: Ingredient;
+  scale: number;
+  metric: boolean;
+}) {
+  const amount = formatIngredientAmount(
+    item.amount,
+    item.unit,
+    item.grams,
+    scale,
+    metric,
+  );
+  const extra =
+    !metric && item.grams != null
+      ? ` (${Math.round(item.grams * scale)} g)`
+      : "";
+
+  return (
+    <li className="flex items-start gap-3 text-lg leading-7">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f3f1ec] text-lg">
+        {ingredientEmoji(item.name)}
+      </span>
+      <span>
+        {amount ? (
+          <strong>
+            {amount}
+            {extra}{" "}
+          </strong>
+        ) : null}
+        {item.name}
+        {item.note ? <span className="text-muted">, {item.note}</span> : null}
+      </span>
+    </li>
   );
 }
 

@@ -47,6 +47,7 @@ export async function saveExtractedRecipe(
         grams: item.grams ?? null,
         name: item.name,
         note: item.note ?? null,
+        section: item.section ?? null,
         position: index,
       })),
     );
@@ -54,11 +55,12 @@ export async function saveExtractedRecipe(
 
   if (extracted.instructions.length) {
     await db.insert(instructions).values(
-      extracted.instructions.map((text, index) => ({
+      extracted.instructions.map((item, index) => ({
         id: crypto.randomUUID(),
         recipeId,
         step: index + 1,
-        text,
+        text: item.text,
+        section: item.section ?? null,
       })),
     );
   }
