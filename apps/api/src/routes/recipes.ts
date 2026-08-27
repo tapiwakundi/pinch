@@ -9,6 +9,7 @@ import {
   assignCookbooks,
   getRecipeById,
   listRecipes,
+  replaceRecipeItems,
   saveExtractedRecipe,
 } from "../lib/recipe-mapper.js";
 import { SAMPLE_RECIPE } from "../lib/sample-recipe.js";
@@ -71,13 +72,36 @@ recipesRouter.post("/sample", async (req, res) => {
   res.status(201).json(recipe);
 });
 
+const ingredientUpdateSchema = z.object({
+  id: z.string().optional(),
+  amount: z.number().nullable(),
+  unit: z.string().nullable(),
+  grams: z.number().nullable().optional(),
+  name: z.string().min(1),
+  note: z.string().nullable(),
+  section: z.string().nullable(),
+});
+
+const instructionUpdateSchema = z.object({
+  id: z.string().optional(),
+  text: z.string().min(1),
+  section: z.string().nullable(),
+});
+
 const updateSchema = z.object({
   title: z.string().min(1).optional(),
+  description: z.string().nullable().optional(),
+  imageUrl: z.string().nullable().optional(),
+  sourceUrl: z.string().nullable().optional(),
+  prepTimeMinutes: z.number().int().nonnegative().nullable().optional(),
+  cookTimeMinutes: z.number().int().nonnegative().nullable().optional(),
   notes: z.string().nullable().optional(),
   rating: z.number().int().min(1).max(5).nullable().optional(),
   cooked: z.boolean().optional(),
   servings: z.number().int().positive().optional(),
   cookbookNames: z.array(z.string()).optional(),
+  ingredients: z.array(ingredientUpdateSchema).optional(),
+  instructions: z.array(instructionUpdateSchema).optional(),
 });
 
 recipesRouter.patch("/:id", async (req, res) => {
@@ -93,11 +117,25 @@ recipesRouter.patch("/:id", async (req, res) => {
     return;
   }
 
-  const { cookbookNames, ...fields } = parsed.data;
+  const {
+    cookbookNames,
+    ingredients: nextIngredients,
+    instructions: nextInstructions,
+    ...fields
+  } = parsed.data;
+
   if (Object.keys(fields).length) {
     await db
       .update(recipes)
       .set({ ...fields, updatedAt: new Date() })
+      .where(and(eq(recipes.id, req.params.id), eq(recipes.userId, req.user!.id)));
+  }
+
+  if (nextIngredients || nextInstructions) {
+    await replaceRecipeItems(req.params.id, nextIngredients, nextInstructions);
+    await db
+      .update(recipes)
+      .set({ updatedAt: new Date() })
       .where(and(eq(recipes.id, req.params.id), eq(recipes.userId, req.user!.id)));
   }
 

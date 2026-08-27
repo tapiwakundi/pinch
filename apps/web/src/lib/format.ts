@@ -1,3 +1,41 @@
+const UNICODE_FRACTIONS: Record<string, number> = {
+  "⅛": 0.125,
+  "¼": 0.25,
+  "⅓": 1 / 3,
+  "⅜": 0.375,
+  "½": 0.5,
+  "⅝": 0.625,
+  "⅔": 2 / 3,
+  "¾": 0.75,
+};
+
+export function parseOptionalNumber(value: string) {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+
+  const unicode = UNICODE_FRACTIONS[trimmed];
+  if (unicode != null) return unicode;
+
+  const mixed = trimmed.match(/^(\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+  if (mixed) {
+    return Number(mixed[1]) + Number(mixed[2]) / Number(mixed[3]);
+  }
+
+  const fraction = trimmed.match(/^(\d+)\s*\/\s*(\d+)$/);
+  if (fraction) {
+    return Number(fraction[1]) / Number(fraction[2]);
+  }
+
+  const number = Number(trimmed);
+  return Number.isFinite(number) ? number : null;
+}
+
+export function parseOptionalInt(value: string) {
+  const number = parseOptionalNumber(value);
+  if (number == null) return null;
+  return Math.round(number);
+}
+
 export function formatMinutes(minutes: number | null | undefined) {
   if (minutes == null) return null;
   if (minutes < 60) return `${minutes}m`;

@@ -4,6 +4,7 @@ import type {
   MealPlanItem,
   Recipe,
   RecipeSummary,
+  RecipeUpdate,
 } from "./types";
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
@@ -44,7 +45,7 @@ export const api = {
     }),
   addSample: () =>
     request<Recipe>("/api/recipes/sample", { method: "POST" }),
-  updateRecipe: (id: string, body: Partial<Recipe> & { cookbookNames?: string[] }) =>
+  updateRecipe: (id: string, body: RecipeUpdate) =>
     request<Recipe>(`/api/recipes/${id}`, {
       method: "PATCH",
       body: JSON.stringify(body),

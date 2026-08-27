@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { InstructionText } from "../components/InstructionText";
+import { RecipeEditor, type RecipeDraftPayload } from "../components/RecipeEditor";
 import { api } from "../lib/api";
 import { addDaysIso, formatGrams, formatIngredientAmount, formatMinutes } from "../lib/format";
 import { ingredientEmoji } from "../lib/ingredient-icon";
@@ -28,7 +29,7 @@ export function RecipePage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobile, setMobile] = useState(false);
   const [editing, setEditing] = useState(false);
-  const [titleDraft, setTitleDraft] = useState("");
+  const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [mealOpen, setMealOpen] = useState(false);
 
@@ -40,7 +41,6 @@ export function RecipePage() {
         setRecipe(data);
         setServings(data.servings);
         setNote(data.notes ?? "");
-        setTitleDraft(data.title);
       })
       .catch((err: Error) => setError(err.message));
   }, [id]);
@@ -59,10 +59,43 @@ export function RecipePage() {
     if (!recipe) return;
     const updated = await api.updateRecipe(recipe.id, body);
     setRecipe(updated);
+    return updated;
   }
 
-  if (error) return <p className="text-orange">{error}</p>;
+  async function saveDraft(payload: RecipeDraftPayload) {
+    setSaving(true);
+    setError(null);
+    try {
+      const updated = await patch(payload);
+      if (updated) setServings(updated.servings);
+      setEditing(false);
+      showToast("Recipe updated");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not save recipe");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (error && !recipe) return <p className="text-orange">{error}</p>;
   if (!recipe) return <p className="pt-20 text-muted">Loading recipe…</p>;
+
+  if (editing) {
+    return (
+      <div className={mobile ? "mx-auto max-w-[430px]" : undefined}>
+        {error ? <p className="mb-3 text-orange">{error}</p> : null}
+        <RecipeEditor
+          recipe={recipe}
+          saving={saving}
+          onSave={saveDraft}
+          onCancel={() => {
+            setError(null);
+            setEditing(false);
+          }}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className={mobile ? "mx-auto max-w-[430px]" : undefined}>
@@ -79,32 +112,9 @@ export function RecipePage() {
           </div>
 
           <div className="min-w-0 flex-1">
-            {editing ? (
-              <form
-                className="flex gap-2"
-                onSubmit={async (event) => {
-                  event.preventDefault();
-                  await patch({ title: titleDraft });
-                  setEditing(false);
-                }}
-              >
-                <input
-                  value={titleDraft}
-                  onChange={(event) => setTitleDraft(event.target.value)}
-                  className="w-full rounded-lg bg-[#f3f1ec] px-3 py-2 font-serif text-2xl outline-none"
-                />
-                <button
-                  type="submit"
-                  className="rounded-full bg-ink px-3 text-sm text-white"
-                >
-                  Save
-                </button>
-              </form>
-            ) : (
-              <h1 className="font-serif text-[34px] leading-tight">
-                {recipe.title}
-              </h1>
-            )}
+            <h1 className="font-serif text-[34px] leading-tight">
+              {recipe.title}
+            </h1>
             <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
               {recipe.prepTimeMinutes != null ? (
                 <span>

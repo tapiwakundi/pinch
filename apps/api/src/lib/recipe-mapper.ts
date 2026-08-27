@@ -140,3 +140,59 @@ export async function listRecipes(userId: string) {
   });
 }
 
+export type RecipeIngredientInput = {
+  id?: string;
+  amount: number | null;
+  unit: string | null;
+  grams?: number | null;
+  name: string;
+  note: string | null;
+  section: string | null;
+};
+
+export type RecipeInstructionInput = {
+  id?: string;
+  text: string;
+  section: string | null;
+};
+
+export async function replaceRecipeItems(
+  recipeId: string,
+  nextIngredients?: RecipeIngredientInput[],
+  nextInstructions?: RecipeInstructionInput[],
+) {
+  if (nextIngredients) {
+    await db.delete(ingredients).where(eq(ingredients.recipeId, recipeId));
+    if (nextIngredients.length) {
+      await db.insert(ingredients).values(
+        nextIngredients.map((item, index) => ({
+          id: item.id ?? crypto.randomUUID(),
+          recipeId,
+          amount: item.amount,
+          unit: item.unit,
+          grams: item.grams ?? null,
+          name: item.name,
+          note: item.note,
+          section: item.section,
+          position: index,
+        })),
+      );
+    }
+  }
+
+  if (nextInstructions) {
+    await db.delete(instructions).where(eq(instructions.recipeId, recipeId));
+    if (nextInstructions.length) {
+      await db.insert(instructions).values(
+        nextInstructions.map((item, index) => ({
+          id: item.id ?? crypto.randomUUID(),
+          recipeId,
+          step: index + 1,
+          text: item.text,
+          section: item.section,
+        })),
+      );
+    }
+  }
+}
+

@@ -40,6 +40,22 @@ export type Recipe = {
   cookbooks: Cookbook[];
 };
 
+export type RecipeUpdate = Partial<
+  Omit<Recipe, "id" | "createdAt" | "ingredients" | "instructions" | "cookbooks">
+> & {
+  cookbookNames?: string[];
+  ingredients?: Array<
+    Pick<Ingredient, "amount" | "unit" | "grams" | "name" | "note" | "section"> & {
+      id?: string;
+    }
+  >;
+  instructions?: Array<
+    Pick<Instruction, "text" | "section"> & {
+      id?: string;
+    }
+  >;
+};
+
 export type RecipeSummary = Omit<Recipe, "ingredients" | "instructions"> & {
   cookbooks?: Cookbook[];
 };
