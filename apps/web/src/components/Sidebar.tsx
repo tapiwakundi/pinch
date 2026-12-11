@@ -11,7 +11,7 @@ import {
   ShoppingCart,
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
-import { logOut } from "../lib/auth-client";
+import { logOut } from "../lib/auth";
 
 const nav = [
   { to: "/", label: "Recipes", icon: BookOpen },

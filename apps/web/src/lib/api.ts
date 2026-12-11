@@ -1,81 +1,239 @@
+// Every read and write the app makes. They go straight to Supabase; the
+// database's row-level security keeps each person to their own recipes.
+import {
+  FunctionsFetchError,
+  FunctionsHttpError,
+} from "@supabase/supabase-js";
+import { SAMPLE_RECIPE } from "./sample-recipe";
+import { supabase } from "./supabase";
 import type {
   Cookbook,
   GroceryItem,
+  Ingredient,
   MealPlanItem,
+  NewRecipe,
   Recipe,
   RecipeSummary,
   RecipeUpdate,
 } from "./types";
 
-async function request<T>(path: string, options?: RequestInit): Promise<T> {
-  const headers = new Headers(options?.headers);
-  if (options?.body && !headers.has("Content-Type")) {
-    headers.set("Content-Type", "application/json");
+// Columns are snake_case in the database and camelCase in the app.
+const RECIPE_FIELDS = `
+  id, title, description,
+  imageUrl:image_url, sourceUrl:source_url,
+  prepTimeMinutes:prep_time_minutes, cookTimeMinutes:cook_time_minutes,
+  servings, rating, cooked, notes, createdAt:created_at,
+  cookbooks(id, name, color)`;
+
+const FULL_RECIPE_FIELDS = `${RECIPE_FIELDS},
+  ingredients(id, amount, unit, grams, name, note, section, position),
+  instructions(id, step, text, section)`;
+
+const GROCERY_FIELDS = "id, name, amount, checked, recipeId:recipe_id";
+
+const MEAL_PLAN_FIELDS = `id, date, meal, recipeId:recipe_id, recipe:recipes(${FULL_RECIPE_FIELDS})`;
+
+const NOT_FOUND = "Recipe not found";
+
+type DbError = { message?: string; code?: string };
+
+function toError(error: DbError): Error {
+  if (error.message?.includes("Failed to fetch")) {
+    return new Error("Can’t reach the server. Check your connection.");
   }
+  return new Error(error.message || "Something went wrong");
+}
 
-  const response = await fetch(path, {
-    credentials: "include",
-    ...options,
-    headers,
-  });
+/** Ingredients and steps come back in no particular order. */
+function inOrder(recipe: Recipe): Recipe {
+  return {
+    ...recipe,
+    ingredients: [...recipe.ingredients].sort((a, b) => a.position - b.position),
+    instructions: [...recipe.instructions].sort((a, b) => a.step - b.step),
+  };
+}
 
-  if (response.status === 204) {
-    return undefined as T;
+async function getRecipe(id: string): Promise<Recipe> {
+  const { data, error } = await supabase
+    .from("recipes")
+    .select(FULL_RECIPE_FIELDS)
+    .eq("id", id)
+    .maybeSingle();
+  // 22P02: the id in the address isn't an id at all, so there's no such recipe.
+  if (error && error.code !== "22P02") throw toError(error);
+  if (!data) throw new Error(NOT_FOUND);
+  return inOrder(data as unknown as Recipe);
+}
+
+async function saveRecipe(recipe: NewRecipe): Promise<Recipe> {
+  const { data, error } = await supabase.rpc("save_recipe", { payload: recipe });
+  if (error) throw toError(error);
+  return getRecipe(data as string);
+}
+
+async function listGroceries(): Promise<GroceryItem[]> {
+  const { data, error } = await supabase
+    .from("grocery_items")
+    .select(GROCERY_FIELDS)
+    .order("position");
+  if (error) throw toError(error);
+  return data as unknown as GroceryItem[];
+}
+
+/** What went wrong inside an edge function, in its own words where it said. */
+async function functionErrorMessage(error: unknown, fallback: string) {
+  if (error instanceof FunctionsHttpError) {
+    const body = (await (error.context as Response).json().catch(() => null)) as {
+      error?: string;
+    } | null;
+    if (body?.error) return body.error;
   }
-
-  const data = (await response.json().catch(() => ({}))) as {
-    error?: string;
-  } & T;
-
-  if (!response.ok) {
-    throw new Error(data.error ?? "Something went wrong");
+  if (error instanceof FunctionsFetchError) {
+    return "Can’t reach the server. Check your connection.";
   }
+  return fallback;
+}
 
-  return data;
+function formatAmount(item: Pick<Ingredient, "amount" | "unit">) {
+  const parts = [
+    item.amount != null ? prettyNumber(item.amount) : null,
+    item.unit,
+  ].filter(Boolean);
+  return parts.join(" ") || null;
+}
+
+function prettyNumber(value: number) {
+  if (Number.isInteger(value)) return String(value);
+  return String(Math.round(value * 100) / 100);
 }
 
 export const api = {
-  listRecipes: () =>
-    request<{ recipes: RecipeSummary[] }>("/api/recipes"),
-  getRecipe: (id: string) => request<Recipe>(`/api/recipes/${id}`),
-  importRecipe: (url: string) =>
-    request<Recipe>("/api/recipes/import", {
-      method: "POST",
-      body: JSON.stringify({ url }),
-    }),
+  listRecipes: async (): Promise<{ recipes: RecipeSummary[] }> => {
+    const { data, error } = await supabase
+      .from("recipes")
+      .select(RECIPE_FIELDS)
+      .order("created_at", { ascending: false });
+    if (error) throw toError(error);
+    return { recipes: data as unknown as RecipeSummary[] };
+  },
+
+  getRecipe,
+
+  /** Fetches the page, asks OpenAI to structure it, and saves it (the import-recipe edge function). */
+  importRecipe: async (url: string): Promise<Recipe> => {
+    const { data, error } = await supabase.functions.invoke<{ id: string }>(
+      "import-recipe",
+      { body: { url } },
+    );
+    if (error || !data) {
+      throw new Error(
+        await functionErrorMessage(error, "Could not import that recipe"),
+      );
+    }
+    return getRecipe(data.id);
+  },
+
   addSample: () =>
-    request<Recipe>("/api/recipes/sample", { method: "POST" }),
-  updateRecipe: (id: string, body: RecipeUpdate) =>
-    request<Recipe>(`/api/recipes/${id}`, {
-      method: "PATCH",
-      body: JSON.stringify(body),
+    saveRecipe({
+      ...SAMPLE_RECIPE,
+      sourceUrl: "https://pinch.local/sample/red-velvet-cake",
     }),
-  deleteRecipe: (id: string) =>
-    request<void>(`/api/recipes/${id}`, { method: "DELETE" }),
-  listCookbooks: () => request<Cookbook[]>("/api/cookbooks"),
-  createCookbook: (name: string) =>
-    request<Cookbook>("/api/cookbooks", {
-      method: "POST",
-      body: JSON.stringify({ name }),
-    }),
-  listGroceries: () => request<GroceryItem[]>("/api/groceries"),
-  addRecipeToGroceries: (recipeId: string) =>
-    request<GroceryItem[]>("/api/groceries/from-recipe", {
-      method: "POST",
-      body: JSON.stringify({ recipeId }),
-    }),
-  toggleGrocery: (id: string, checked: boolean) =>
-    request<{ ok: true }>(`/api/groceries/${id}`, {
-      method: "PATCH",
-      body: JSON.stringify({ checked }),
-    }),
-  clearGroceries: () => request<void>("/api/groceries", { method: "DELETE" }),
-  listMealPlan: () => request<MealPlanItem[]>("/api/meal-plan"),
-  addToMealPlan: (recipeId: string, date: string) =>
-    request<MealPlanItem>("/api/meal-plan", {
-      method: "POST",
-      body: JSON.stringify({ recipeId, date }),
-    }),
-  removeMealPlan: (id: string) =>
-    request<void>(`/api/meal-plan/${id}`, { method: "DELETE" }),
+
+  updateRecipe: async (id: string, body: RecipeUpdate): Promise<Recipe> => {
+    const { error } = await supabase.rpc("update_recipe", {
+      rid: id,
+      patch: body,
+    });
+    if (error) throw toError(error);
+    return getRecipe(id);
+  },
+
+  deleteRecipe: async (id: string): Promise<void> => {
+    const { error } = await supabase.from("recipes").delete().eq("id", id);
+    if (error) throw toError(error);
+  },
+
+  listCookbooks: async (): Promise<Cookbook[]> => {
+    const { data, error } = await supabase
+      .from("cookbooks")
+      .select("id, name, color, recipes(id, title, imageUrl:image_url)")
+      .order("created_at")
+      .order("name");
+    if (error) throw toError(error);
+    return data as unknown as Cookbook[];
+  },
+
+  createCookbook: async (name: string): Promise<Cookbook> => {
+    const { data, error } = await supabase
+      .from("cookbooks")
+      .insert({ name })
+      .select("id, name, color")
+      .single();
+    if (error) throw toError(error);
+    return data as Cookbook;
+  },
+
+  listGroceries,
+
+  addRecipeToGroceries: async (recipeId: string): Promise<GroceryItem[]> => {
+    const recipe = await getRecipe(recipeId);
+    if (recipe.ingredients.length) {
+      const { error } = await supabase.from("grocery_items").insert(
+        recipe.ingredients.map((item) => ({
+          recipe_id: recipe.id,
+          name: item.name,
+          amount: formatAmount(item),
+        })),
+      );
+      if (error) throw toError(error);
+    }
+    return listGroceries();
+  },
+
+  toggleGrocery: async (id: string, checked: boolean): Promise<{ ok: true }> => {
+    const { error } = await supabase
+      .from("grocery_items")
+      .update({ checked })
+      .eq("id", id);
+    if (error) throw toError(error);
+    return { ok: true };
+  },
+
+  clearGroceries: async (): Promise<void> => {
+    // The filter matches every row: Supabase refuses a delete with no filter at all.
+    const { error } = await supabase
+      .from("grocery_items")
+      .delete()
+      .not("id", "is", null);
+    if (error) throw toError(error);
+  },
+
+  listMealPlan: async (): Promise<MealPlanItem[]> => {
+    const { data, error } = await supabase
+      .from("meal_plan_items")
+      .select(MEAL_PLAN_FIELDS)
+      .order("date");
+    if (error) throw toError(error);
+    return (data as unknown as MealPlanItem[]).map((item) => ({
+      ...item,
+      recipe: item.recipe ? inOrder(item.recipe) : null,
+    }));
+  },
+
+  addToMealPlan: async (recipeId: string, date: string): Promise<MealPlanItem> => {
+    const { data, error } = await supabase
+      .from("meal_plan_items")
+      .insert({ recipe_id: recipeId, date })
+      .select(MEAL_PLAN_FIELDS)
+      .single();
+    // 42501: row-level security turned it down, i.e. that recipe isn't yours.
+    if (error) throw error.code === "42501" ? new Error(NOT_FOUND) : toError(error);
+    const item = data as unknown as MealPlanItem;
+    return { ...item, recipe: item.recipe ? inOrder(item.recipe) : null };
+  },
+
+  removeMealPlan: async (id: string): Promise<void> => {
+    const { error } = await supabase.from("meal_plan_items").delete().eq("id", id);
+    if (error) throw toError(error);
+  },
 };

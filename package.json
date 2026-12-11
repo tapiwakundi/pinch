@@ -5,11 +5,14 @@
     "dev": "turbo dev",
     "build": "turbo build",
     "lint": "turbo lint",
-    "db:generate": "turbo db:generate",
-    "db:push": "pnpm --filter @pinch/db db:push",
-    "db:studio": "pnpm --filter @pinch/db db:studio"
+    "test:db": "node --test tests/*.test.mjs",
+    "db:start": "node scripts/local-function-env.mjs && npx supabase start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,logflare,vector,supavisor",
+    "db:stop": "npx supabase stop",
+    "db:reset": "npx supabase db reset",
+    "db:env": "node scripts/db-env.mjs"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
     "turbo": "^2.5.8",
     "typescript": "^5.9.2"
   },

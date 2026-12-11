@@ -450,7 +450,9 @@ function IngredientEditRow({
   onChange,
   onRemove,
 }: {
-  item: DraftIngredient;
+  // The row doesn't show the section (its group heading does), and grouped
+  // rows carry it as `string | null`, so it's left out here.
+  item: Omit<DraftIngredient, "section">;
   onChange: (patch: Partial<DraftIngredient>) => void;
   onRemove: () => void;
 }) {

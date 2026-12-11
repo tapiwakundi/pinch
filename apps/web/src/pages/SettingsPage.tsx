@@ -1,24 +1,19 @@
-import { logOut, useSession } from "../lib/auth-client";
+import { logOut, useAuth } from "../lib/auth";
+import { prettyPhone } from "../lib/phone";
 
 export function SettingsPage() {
-  const { data: session } = useSession();
+  const { session } = useAuth();
+  const phone = session?.user.phone;
 
   return (
     <div>
       <h1 className="font-serif text-3xl">Settings</h1>
       <section className="card mt-5 max-w-lg p-5">
-        <div className="flex items-center gap-4">
-          {session?.user.image ? (
-            <img
-              src={session.user.image}
-              alt=""
-              className="h-12 w-12 rounded-full"
-            />
-          ) : null}
-          <div>
-            <p className="font-semibold">{session?.user.name}</p>
-            <p className="text-sm text-muted">{session?.user.email}</p>
-          </div>
+        <div>
+          <p className="text-sm text-muted">Signed in as</p>
+          <p className="font-semibold">
+            {phone ? prettyPhone(phone) : "Your account"}
+          </p>
         </div>
 
         <div className="mt-5 flex gap-2">

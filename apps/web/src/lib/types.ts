@@ -56,6 +56,25 @@ export type RecipeUpdate = Partial<
   >;
 };
 
+/** A whole recipe to save in one go: what public.save_recipe() takes. */
+export type NewRecipe = {
+  title: string;
+  description?: string | null;
+  imageUrl?: string | null;
+  sourceUrl?: string | null;
+  prepTimeMinutes?: number | null;
+  cookTimeMinutes?: number | null;
+  servings: number;
+  /** Cookbook names; missing ones are created. */
+  cookbooks: string[];
+  ingredients: Array<
+    Pick<Ingredient, "amount" | "unit" | "name" | "note" | "section"> & {
+      grams?: number | null;
+    }
+  >;
+  instructions: Array<Pick<Instruction, "text" | "section">>;
+};
+
 export type RecipeSummary = Omit<Recipe, "ingredients" | "instructions"> & {
   cookbooks?: Cookbook[];
 };

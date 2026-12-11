@@ -1,6 +1,6 @@
-import type { ExtractedRecipe } from "./extract-recipe.js";
+import type { NewRecipe } from "./types";
 
-export const SAMPLE_RECIPE: ExtractedRecipe = {
+export const SAMPLE_RECIPE: NewRecipe = {
   title: "Red Velvet Cake with Cream Cheese Frosting",
   description:
     "A classic red velvet layer cake with tangy cream cheese frosting.",

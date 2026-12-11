@@ -3,9 +3,6 @@ dist
 .turbo
 .env
 .env.local
+.env.*.local
 *.log
 .DS_Store
-apps/web/dist
-apps/api/dist
-packages/db/dist
-packages/db/drizzle

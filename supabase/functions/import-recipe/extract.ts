@@ -1,6 +1,5 @@
-import OpenAI from "openai";
-import { z } from "zod";
-import type { PageContent } from "./scrape.js";
+import { z } from 'npm:zod@4'
+import type { PageContent } from './scrape.ts'
 
 const ingredientSchema = z.object({
   amount: z.number().nullable(),
@@ -8,13 +7,13 @@ const ingredientSchema = z.object({
   grams: z.number().nullable().optional(),
   name: z.string(),
   note: z.string().nullable().optional(),
-});
+})
 
 const sectionSchema = z.object({
   name: z.string().nullable(),
   ingredients: z.array(ingredientSchema).optional().default([]),
   instructions: z.array(z.string().min(1)).optional().default([]),
-});
+})
 
 const extractedRecipeSchema = z.object({
   title: z.string().min(1),
@@ -25,47 +24,31 @@ const extractedRecipeSchema = z.object({
   servings: z.number().int().positive().default(4),
   cookbooks: z.array(z.string()).default([]),
   sections: z.array(sectionSchema).min(1),
-});
+})
 
 export type ExtractedIngredient = z.infer<typeof ingredientSchema> & {
-  section: string | null;
-};
+  section: string | null
+}
 
 export type ExtractedInstruction = {
-  text: string;
-  section: string | null;
-};
+  text: string
+  section: string | null
+}
 
+/** The shape public.save_recipe() takes (plus sourceUrl). */
 export type ExtractedRecipe = {
-  title: string;
-  description?: string | null;
-  imageUrl?: string | null;
-  prepTimeMinutes?: number | null;
-  cookTimeMinutes?: number | null;
-  servings: number;
-  cookbooks: string[];
-  ingredients: ExtractedIngredient[];
-  instructions: ExtractedInstruction[];
-};
+  title: string
+  description?: string | null
+  imageUrl?: string | null
+  prepTimeMinutes?: number | null
+  cookTimeMinutes?: number | null
+  servings: number
+  cookbooks: string[]
+  ingredients: ExtractedIngredient[]
+  instructions: ExtractedInstruction[]
+}
 
-export async function extractRecipeFromPage(
-  page: PageContent,
-): Promise<ExtractedRecipe> {
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) {
-    throw new Error("OPENAI_API_KEY is not set");
-  }
-
-  const client = new OpenAI({ apiKey });
-
-  const completion = await client.chat.completions.create({
-    model: "gpt-4o-mini",
-    temperature: 0.2,
-    response_format: { type: "json_object" },
-    messages: [
-      {
-        role: "system",
-        content: `You extract structured recipes from web page content.
+const SYSTEM_PROMPT = `You extract structured recipes from web page content.
 Return a single JSON object with this exact shape:
 {
   "title": string,
@@ -110,52 +93,81 @@ Rules:
   Mark every mention, including short words like butter, sugar, salt, eggs, and cream cheese.
   Do not mark cookware, verbs, or generic words like "frosting" unless it is an ingredient.
 - prefer the page's own recipe image URL if present
-- if the page is not a recipe, still extract the closest food recipe you can find`,
-      },
-      {
-        role: "user",
-        content: JSON.stringify({
-          url: page.url,
-          title: page.title,
-          imageUrl: page.imageUrl,
-          jsonLd: page.jsonLd,
-          text: page.text,
-        }),
-      },
-    ],
-  });
+- if the page is not a recipe, still extract the closest food recipe you can find`
 
-  const raw = completion.choices[0]?.message?.content;
+export async function extractRecipe(page: PageContent): Promise<ExtractedRecipe> {
+  const apiKey = Deno.env.get('OPENAI_API_KEY')
+  if (!apiKey) {
+    console.error('OPENAI_API_KEY is not set')
+    throw new Error('Recipe import isn’t set up yet.')
+  }
+
+  const res = await fetch(`${Deno.env.get('OPENAI_BASE_URL') ?? 'https://api.openai.com/v1'}/chat/completions`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'gpt-4o-mini',
+      temperature: 0.2,
+      response_format: { type: 'json_object' },
+      messages: [
+        { role: 'system', content: SYSTEM_PROMPT },
+        {
+          role: 'user',
+          content: JSON.stringify({
+            url: page.url,
+            title: page.title,
+            imageUrl: page.imageUrl,
+            jsonLd: page.jsonLd,
+            text: page.text,
+          }),
+        },
+      ],
+    }),
+    signal: AbortSignal.timeout(90_000),
+  })
+
+  if (!res.ok) {
+    console.error('OpenAI rejected the request', res.status, await res.text().catch(() => ''))
+    throw new Error('Could not read that recipe. Please try again in a minute.')
+  }
+
+  const completion = (await res.json()) as { choices?: { message?: { content?: string | null } }[] }
+  const raw = completion.choices?.[0]?.message?.content
   if (!raw) {
-    throw new Error("OpenAI returned an empty recipe");
+    throw new Error('OpenAI returned an empty recipe')
   }
 
-  const parsed = extractedRecipeSchema.parse(JSON.parse(raw));
-  const normalized = flattenSections(parsed);
-  if (!normalized.imageUrl && page.imageUrl) {
-    normalized.imageUrl = page.imageUrl;
+  let parsed: z.infer<typeof extractedRecipeSchema>
+  try {
+    parsed = extractedRecipeSchema.parse(JSON.parse(raw))
+  } catch (err) {
+    console.error('OpenAI returned a recipe in the wrong shape', err)
+    throw new Error('Could not make sense of that page. Is it a recipe?')
   }
-  return normalized;
+
+  const normalized = flattenSections(parsed)
+  if (!normalized.imageUrl && page.imageUrl) {
+    normalized.imageUrl = page.imageUrl
+  }
+  return normalized
 }
 
-function flattenSections(
-  parsed: z.infer<typeof extractedRecipeSchema>,
-): ExtractedRecipe {
-  const ingredients: ExtractedIngredient[] = [];
-  const instructions: ExtractedInstruction[] = [];
+function flattenSections(parsed: z.infer<typeof extractedRecipeSchema>): ExtractedRecipe {
+  const ingredients: ExtractedIngredient[] = []
+  const instructions: ExtractedInstruction[] = []
 
   for (const section of parsed.sections) {
-    const name = section.name?.trim() || null;
+    const name = section.name?.trim() || null
     for (const item of section.ingredients) {
-      ingredients.push({ ...item, section: name });
+      ingredients.push({ ...item, section: name })
     }
     for (const text of section.instructions) {
-      instructions.push({ text, section: name });
+      instructions.push({ text, section: name })
     }
   }
 
   if (!ingredients.length || !instructions.length) {
-    throw new Error("Recipe was missing ingredients or instructions");
+    throw new Error('Recipe was missing ingredients or instructions')
   }
 
   return {
@@ -168,5 +180,5 @@ function flattenSections(
     cookbooks: parsed.cookbooks,
     ingredients,
     instructions,
-  };
+  }
 }

@@ -12,12 +12,6 @@
     },
     "lint": {
       "dependsOn": ["^lint"]
-    },
-    "db:generate": {
-      "cache": false
-    },
-    "db:push": {
-      "cache": false
     }
   }
 }

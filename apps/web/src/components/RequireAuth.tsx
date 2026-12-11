@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
-import { useSession } from "../lib/auth-client";
+import { useAuth } from "../lib/auth";
 
 export function RequireAuth({ children }: { children: ReactNode }) {
-  const { data: session, isPending } = useSession();
+  const { session, loading } = useAuth();
   const location = useLocation();
 
-  if (isPending) {
+  if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-cream text-sm text-muted">
         Loading…
