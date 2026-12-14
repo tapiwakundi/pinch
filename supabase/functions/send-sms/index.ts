@@ -23,10 +23,33 @@ const json = (body: unknown, status = 200) =>
 // Supabase Auth shows `message` to the person signing in, with `http_code` as the status.
 const hookError = (message: string, httpCode = 500) => json({ error: { http_code: httpCode, message } })
 
+// A hook secret is "v1,whsec_" followed by base64.
+const HOOK_SECRET_SHAPE = /^v1,whsec_[A-Za-z0-9+/]+=*$/
+
+// Describes a wrong secret without logging it, so a paste mistake is easy to spot.
+function describeSecret(value: string) {
+  return {
+    length: value.length,
+    startsWithV1Whsec: value.startsWith('v1,whsec_'),
+    hasSpacesOrLineBreaks: /\s/.test(value),
+    hasQuotes: /['"]/.test(value),
+    looksLikeAUrl: /^https?:\/\//.test(value),
+    looksLikeAnotherKey: /^(pingram_|sk-|sb_)/.test(value),
+    unexpectedCharacters: [...new Set(value.replace(/^v1,whsec_/, '').replace(/[A-Za-z0-9+/=]/g, ''))].join(''),
+  }
+}
+
 Deno.serve(async (req) => {
   const hookSecret = Deno.env.get('SEND_SMS_HOOK_SECRET')
   if (!hookSecret) {
     console.error('SEND_SMS_HOOK_SECRET is not set')
+    return hookError('Text messages aren’t set up yet.')
+  }
+  if (!HOOK_SECRET_SHAPE.test(hookSecret)) {
+    console.error(
+      'SEND_SMS_HOOK_SECRET is not a hook secret. Copy the whole value again from Authentication → Hooks → Send SMS → Reveal.',
+      JSON.stringify(describeSecret(hookSecret)),
+    )
     return hookError('Text messages aren’t set up yet.')
   }
 
