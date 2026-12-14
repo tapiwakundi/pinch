@@ -3,7 +3,7 @@
 A recipe box you can fill by pasting a link.
 
 - **Sign in with your phone number.** You get a texted 6-digit code, with no password to forget.
-- **Paste a recipe link.** Pinch fetches the page, asks OpenAI to pull out the ingredients and steps, and saves it.
+- **Paste a recipe link.** Pinch fetches the page, asks OpenAI to pull out the ingredients and steps, and saves it. Many recipe sites block apps from opening their pages; for those, Pinch asks you to copy the page and paste it in instead.
 - Edit recipes, rate them, sort them into **cookbooks**, plan the week on the **meal plan**, and send ingredients to the **grocery list**.
 - Everything you save is private to you.
 
@@ -13,7 +13,7 @@ It's a static React app (Vite) on Render, with Supabase for the database, sign-i
 apps/web                           React + Vite UI (the only thing Render hosts)
 supabase/migrations                tables, security rules, save functions (run in order)
 supabase/functions/send-sms        sends sign-in codes through Pingram
-supabase/functions/import-recipe   fetches a link, asks OpenAI to structure it, saves it
+supabase/functions/import-recipe   fetches a link (or takes a pasted page), asks OpenAI to structure it, saves it
 supabase/config.jsonc              local Supabase settings (test phones, SMS hook)
 tests/rls.test.mjs                 privacy tests (pnpm test:db)
 render.yaml                        Render Blueprint
@@ -117,6 +117,7 @@ The website talks to the database straight from the browser, so the rule "you on
 
 - Saving or editing a whole recipe goes through database functions (`save_recipe`, `update_recipe`), so it either all lands or none of it does.
 - The OpenAI key never reaches the browser: links are imported by the `import-recipe` function, which checks who is signed in and saves the recipe as that person.
+- Many recipe sites (the ones behind Cloudflare) refuse page requests from cloud servers with a 403, and the function runs on one. The import screen then asks for the page to be pasted. The browser boils the paste down to the recipe part before sending it, because a whole page is about 700 KB and the function stalls on uploads that size.
 
 To check the rules (runs the SQL against an in-process Postgres, no Docker or Supabase needed):
 

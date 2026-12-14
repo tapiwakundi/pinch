@@ -1,16 +1,23 @@
 import * as cheerio from 'npm:cheerio@1'
-
-const MAX_TEXT_CHARS = 14_000
-// Some sites ship enormous JSON-LD graphs; the recipe is near the front.
-const MAX_JSON_LD_CHARS = 20_000
+import { focusOnRecipe, LINE_TAGS, readJsonLd, SKIPPED_TAGS, tidyLines } from './page-text.ts'
 
 export type PageContent = {
-  url: string
+  // null when the page was pasted without a link
+  url: string | null
   title: string | null
   imageUrl: string | null
   text: string
   jsonLd: unknown[]
 }
+
+/**
+ * We couldn't get the page from its site. Pasting the page still works, so the
+ * app offers that when it sees this error.
+ */
+export class PageUnavailableError extends Error {}
+
+// Answers a site gives when it refuses automated requests (bot checks, sign-in walls, rate limits).
+const REFUSAL_STATUSES = new Set([401, 403, 429, 451])
 
 export async function fetchRecipePage(url: string): Promise<PageContent> {
   let response: Response
@@ -25,47 +32,63 @@ export async function fetchRecipePage(url: string): Promise<PageContent> {
       signal: AbortSignal.timeout(20_000),
     })
   } catch {
-    throw new Error('Could not reach that page')
+    throw new PageUnavailableError('Could not reach that page.')
   }
 
   if (!response.ok) {
-    throw new Error(`Could not fetch that page (${response.status})`)
+    // Recipe sites behind Cloudflare turn away requests from cloud servers like ours.
+    const challenged = response.headers.get('cf-mitigated')
+    console.error('Page fetch refused', url, response.status, challenged ? `cf-mitigated: ${challenged}` : '')
+    await response.body?.cancel()
+    if (challenged || REFUSAL_STATUSES.has(response.status)) {
+      throw new PageUnavailableError('That site blocks apps like Pinch from opening its pages.')
+    }
+    throw new PageUnavailableError(`Could not open that page (${response.status}).`)
   }
 
   return parseRecipePage(url, await response.text())
 }
 
-export function parseRecipePage(url: string, html: string): PageContent {
+export function parseRecipePage(url: string | null, html: string): PageContent {
   const $ = cheerio.load(html)
 
-  // Read the structured data before the scripts are stripped out below.
-  const jsonLd: unknown[] = []
-  let jsonLdChars = 0
-  $('script[type="application/ld+json"]').each((_, el) => {
-    const raw = $(el).text()
-    if (jsonLdChars + raw.length > MAX_JSON_LD_CHARS) return
-    try {
-      jsonLd.push(JSON.parse(raw) as unknown)
-      jsonLdChars += raw.length
-    } catch {
-      // ignore broken JSON-LD
-    }
-  })
+  const jsonLd = readJsonLd(
+    $('script[type="application/ld+json"]')
+      .map((_, el) => $(el).text())
+      .get(),
+  )
 
   const ogImage =
     $('meta[property="og:image"]').attr('content') ?? $('meta[name="twitter:image"]').attr('content') ?? null
 
   const title = $('meta[property="og:title"]').attr('content') ?? $('title').first().text() ?? null
 
-  $('script, style, noscript, nav, footer, iframe, svg').remove()
-
-  const text = $('body').text().replace(/\s+/g, ' ').trim().slice(0, MAX_TEXT_CHARS)
+  const pieces: string[] = []
+  collectText($('body').get(), pieces)
 
   return {
     url,
     title: title?.trim() || null,
     imageUrl: ogImage,
-    text,
+    text: focusOnRecipe(tidyLines(pieces.join(''))),
     jsonLd,
+  }
+}
+
+// The parts of cheerio's nodes that collectText reads.
+type PageNode = { type: string; data?: string; name?: string; children?: PageNode[] }
+
+/** The page's visible text, one line per block, the way a browser lays it out. */
+function collectText(nodes: PageNode[], out: string[]) {
+  for (const node of nodes) {
+    if (node.type === 'text') {
+      // Line breaks inside the HTML source are just spaces on the page.
+      out.push((node.data ?? '').replace(/\s+/g, ' '))
+    } else if (node.name && node.children && !SKIPPED_TAGS.has(node.name)) {
+      const startsLine = LINE_TAGS.has(node.name)
+      if (startsLine) out.push('\n')
+      collectText(node.children, out)
+      if (startsLine) out.push('\n')
+    }
   }
 }

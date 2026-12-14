@@ -4,6 +4,7 @@ import {
   FunctionsFetchError,
   FunctionsHttpError,
 } from "@supabase/supabase-js";
+import type { PastedPage } from "./pasted-page";
 import { SAMPLE_RECIPE } from "./sample-recipe";
 import { supabase } from "./supabase";
 import type {
@@ -81,18 +82,28 @@ async function listGroceries(): Promise<GroceryItem[]> {
 }
 
 /** What went wrong inside an edge function, in its own words where it said. */
-async function functionErrorMessage(error: unknown, fallback: string) {
+async function functionError(
+  error: unknown,
+  fallback: string,
+): Promise<{ message: string; code?: string }> {
   if (error instanceof FunctionsHttpError) {
     const body = (await (error.context as Response).json().catch(() => null)) as {
       error?: string;
+      code?: string;
     } | null;
-    if (body?.error) return body.error;
+    if (body?.error) return { message: body.error, code: body.code };
   }
   if (error instanceof FunctionsFetchError) {
-    return "Can’t reach the server. Check your connection.";
+    return { message: "Can’t reach the server. Check your connection." };
   }
-  return fallback;
+  return { message: fallback };
 }
+
+/**
+ * The recipe's site wouldn't let the importer open the link. Pasting the page
+ * still works, so the import screen offers that.
+ */
+export class PageBlockedError extends Error {}
 
 function formatAmount(item: Pick<Ingredient, "amount" | "unit">) {
   const parts = [
@@ -119,16 +130,26 @@ export const api = {
 
   getRecipe,
 
-  /** Fetches the page, asks OpenAI to structure it, and saves it (the import-recipe edge function). */
-  importRecipe: async (url: string): Promise<Recipe> => {
+  /**
+   * Turns a recipe link, or a page the person pasted, into a saved recipe (the
+   * import-recipe edge function reads it, asks OpenAI to structure it, and
+   * saves it). With both, the link is only kept as the recipe's source.
+   * Throws PageBlockedError when the site won't let the function open the link.
+   */
+  importRecipe: async (source: {
+    url?: string;
+    page?: PastedPage;
+  }): Promise<Recipe> => {
     const { data, error } = await supabase.functions.invoke<{ id: string }>(
       "import-recipe",
-      { body: { url } },
+      { body: source },
     );
     if (error || !data) {
-      throw new Error(
-        await functionErrorMessage(error, "Could not import that recipe"),
-      );
+      const failure = await functionError(error, "Could not import that recipe");
+      if (failure.code === "page_unavailable") {
+        throw new PageBlockedError(failure.message);
+      }
+      throw new Error(failure.message);
     }
     return getRecipe(data.id);
   },
