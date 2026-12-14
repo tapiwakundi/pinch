@@ -73,7 +73,7 @@ Changing a Render environment variable needs a redeploy, because Vite bakes the 
 | Render static site | Free |
 | Supabase (database, sign-in, both functions) | Free plan |
 | Pingram texts | Free for 100 texts a month, then about $0.01 per text in the US ($0.015 in Canada) |
-| OpenAI (`gpt-4o-mini`) | A fraction of a cent per imported recipe |
+| OpenAI (`gpt-6-luna`) | About a tenth of a cent per imported recipe |
 
 - **Pingram only texts US and Canadian numbers.** For other countries, swap in a different provider inside `supabase/functions/send-sms/index.ts`. It's the only file that knows about Pingram.
 - **US numbers need carrier registration (A2P 10DLC)** before real use. Pingram walks you through it, and it takes a few business days. Until then, sending is limited to testing.

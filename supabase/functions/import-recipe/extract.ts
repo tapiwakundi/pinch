@@ -106,7 +106,10 @@ export async function extractRecipe(page: PageContent): Promise<ExtractedRecipe>
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: 'gpt-4o-mini',
+      model: 'gpt-6-luna',
+      // No reasoning: extraction doesn't need it, it keeps imports fast and cheap,
+      // and OpenAI only accepts `temperature` on this model when reasoning is off.
+      reasoning_effort: 'none',
       temperature: 0.2,
       response_format: { type: 'json_object' },
       messages: [
