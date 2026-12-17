@@ -19,6 +19,13 @@ body,
   min-height: 100%;
 }
 
+html {
+  /* Phones in landscape otherwise enlarge some text on their own. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
   margin: 0;
   background: var(--color-cream);
@@ -26,17 +33,20 @@ body {
   font-family: var(--font-sans);
 }
 
-.card {
-  background: #fff;
-  border-radius: 16px;
-  box-shadow: 0 1px 3px rgba(36, 28, 21, 0.06), 0 8px 24px rgba(36, 28, 21, 0.04);
-}
+/* In the components layer so utility classes (rounded-*, shadow-*) can adjust a card. */
+@layer components {
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 1px 3px rgba(36, 28, 21, 0.06), 0 8px 24px rgba(36, 28, 21, 0.04);
+  }
 
-.section-label {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  color: var(--color-label);
+  .section-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--color-label);
+  }
 }
 
 button,

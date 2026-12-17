@@ -8,7 +8,7 @@ export function SettingsPage() {
   return (
     <div>
       <h1 className="font-serif text-3xl">Settings</h1>
-      <section className="card mt-5 max-w-lg p-5">
+      <section className="card mt-5 max-w-lg p-4 sm:p-5">
         <div>
           <p className="text-sm text-muted">Signed in as</p>
           <p className="font-semibold">

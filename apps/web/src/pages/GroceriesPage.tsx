@@ -30,7 +30,7 @@ export function GroceriesPage() {
           </button>
         ) : null}
       </div>
-      <section className="card max-w-xl p-5">
+      <section className="card max-w-xl p-4 sm:p-5">
         {!items.length ? (
           <p className="text-sm text-muted">
             Add ingredients from a recipe with the Groceries button.
@@ -38,9 +38,11 @@ export function GroceriesPage() {
         ) : (
           <ul className="space-y-3">
             {items.map((item) => (
-              <li key={item.id} className="flex items-center gap-3 text-sm">
+              <li key={item.id}>
+                <label className="flex cursor-pointer items-center gap-3 py-1 text-base sm:text-sm">
                 <input
                   type="checkbox"
+                  className="h-5 w-5 shrink-0 accent-orange sm:h-4 sm:w-4"
                   checked={item.checked}
                   onChange={async (event) => {
                     await api.toggleGrocery(item.id, event.target.checked);
@@ -51,6 +53,7 @@ export function GroceriesPage() {
                   {item.amount ? <strong>{item.amount} </strong> : null}
                   {item.name}
                 </span>
+                </label>
               </li>
             ))}
           </ul>

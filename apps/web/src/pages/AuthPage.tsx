@@ -41,8 +41,8 @@ export function AuthPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-cream px-4">
-      <div className="card w-full max-w-md px-8 py-10 text-center">
+    <div className="flex min-h-dvh items-center justify-center bg-cream px-4 py-6">
+      <div className="card w-full max-w-md px-6 py-8 text-center sm:px-8 sm:py-10">
         <p className="text-xs font-semibold tracking-[0.2em] text-label">
           PINCH
         </p>
@@ -100,7 +100,7 @@ function PhoneStep({ onSent }: { onSent: (phone: string) => void }) {
 
   return (
     <>
-      <h1 className="mt-3 font-serif text-4xl leading-tight">
+      <h1 className="mt-3 font-serif text-3xl leading-tight sm:text-4xl">
         Welcome to your cookbook
       </h1>
       <p className="mt-3 text-sm leading-6 text-muted">
@@ -126,7 +126,7 @@ function PhoneStep({ onSent }: { onSent: (phone: string) => void }) {
               autoComplete="tel-national"
               inputMode="tel"
               required
-              className="min-w-0 flex-1 rounded-xl bg-[#f3f1ec] px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-orange/40"
+              className="min-w-0 flex-1 rounded-xl bg-[#f3f1ec] px-3 py-2.5 text-base outline-none focus:ring-2 focus:ring-orange/40 sm:text-sm"
             />
           </div>
         </div>
@@ -200,7 +200,7 @@ function CodeStep({
 
   return (
     <>
-      <h1 className="mt-3 font-serif text-4xl leading-tight">Check your texts</h1>
+      <h1 className="mt-3 font-serif text-3xl leading-tight sm:text-4xl">Check your texts</h1>
       <p className="mt-3 text-sm leading-6 text-muted">
         Enter the code we texted to{" "}
         <strong className="whitespace-nowrap text-ink">

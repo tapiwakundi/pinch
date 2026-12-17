@@ -99,9 +99,10 @@ export function RecipePage() {
 
   return (
     <div className={mobile ? "mx-auto max-w-[430px]" : undefined}>
-      <section className="card p-5">
-        <div className="flex items-start gap-5">
-          <div className="h-28 w-28 shrink-0 overflow-hidden rounded-xl bg-[#eeeae3]">
+      <section className="card p-4 sm:p-5">
+        {/* On a phone the photo and buttons share the top row, and the title gets the full width below. */}
+        <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-5">
+          <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-[#eeeae3] sm:h-28 sm:w-28">
             {recipe.imageUrl ? (
               <img
                 src={recipe.imageUrl}
@@ -111,8 +112,41 @@ export function RecipePage() {
             ) : null}
           </div>
 
-          <div className="min-w-0 flex-1">
-            <h1 className="font-serif text-[34px] leading-tight">
+          <div className="relative flex gap-1 justify-self-end text-muted sm:order-last">
+            <IconButton
+              label="Edit"
+              onClick={() => setEditing((value) => !value)}
+            >
+              <Pencil size={16} />
+            </IconButton>
+            <IconButton
+              label="Mobile view"
+              className="hidden sm:block"
+              onClick={() => setMobile((v) => !v)}
+            >
+              <Smartphone size={16} />
+            </IconButton>
+            <IconButton label="More" onClick={() => setMenuOpen((v) => !v)}>
+              <Ellipsis size={16} />
+            </IconButton>
+            {menuOpen ? (
+              <div className="absolute right-0 top-10 z-10 w-40 rounded-xl bg-white p-1 shadow-lg">
+                <button
+                  type="button"
+                  className="w-full rounded-lg px-3 py-2.5 text-left text-sm text-orange hover:bg-cream"
+                  onClick={async () => {
+                    await api.deleteRecipe(recipe.id);
+                    navigate("/");
+                  }}
+                >
+                  Delete recipe
+                </button>
+              </div>
+            ) : null}
+          </div>
+
+          <div className="col-span-2 min-w-0 sm:col-span-1">
+            <h1 className="font-serif text-[28px] leading-tight sm:text-[34px]">
               {recipe.title}
             </h1>
             <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
@@ -138,33 +172,34 @@ export function RecipePage() {
                 </a>
               ) : null}
             </div>
-            <div className="relative mt-3 flex gap-2">
+            <div className="mt-3 flex gap-2">
               <button
                 type="button"
                 onClick={async () => {
                   await api.addRecipeToGroceries(recipe.id);
                   showToast("Added to groceries");
                 }}
-                className="rounded-full border border-black/10 px-3 py-1.5 text-sm hover:bg-cream"
+                className="rounded-full border border-black/10 px-4 py-2 text-sm hover:bg-cream sm:px-3 sm:py-1.5"
               >
                 Groceries
               </button>
+              <div className="relative">
               <button
                 type="button"
                 onClick={() => setMealOpen((open) => !open)}
-                className="rounded-full border border-black/10 px-3 py-1.5 text-sm hover:bg-cream"
+                className="rounded-full border border-black/10 px-4 py-2 text-sm hover:bg-cream sm:px-3 sm:py-1.5"
               >
                 Meal Plan
               </button>
               {mealOpen ? (
-                <div className="absolute left-28 top-10 z-10 w-48 rounded-xl bg-white p-2 shadow-lg">
+                <div className="absolute left-0 top-11 z-10 w-48 rounded-xl bg-white p-2 shadow-lg sm:top-10">
                   {Array.from({ length: 7 }, (_, index) => {
                     const date = addDaysIso(index);
                     return (
                       <button
                         key={date}
                         type="button"
-                        className="block w-full rounded-lg px-2 py-1.5 text-left text-sm hover:bg-cream"
+                        className="block w-full rounded-lg px-2 py-2 text-left text-sm hover:bg-cream sm:py-1.5"
                         onClick={async () => {
                           await api.addToMealPlan(recipe.id, date);
                           setMealOpen(false);
@@ -180,36 +215,8 @@ export function RecipePage() {
                   })}
                 </div>
               ) : null}
-            </div>
-          </div>
-
-          <div className="relative flex gap-1 text-muted">
-            <IconButton
-              label="Edit"
-              onClick={() => setEditing((value) => !value)}
-            >
-              <Pencil size={16} />
-            </IconButton>
-            <IconButton label="Mobile view" onClick={() => setMobile((v) => !v)}>
-              <Smartphone size={16} />
-            </IconButton>
-            <IconButton label="More" onClick={() => setMenuOpen((v) => !v)}>
-              <Ellipsis size={16} />
-            </IconButton>
-            {menuOpen ? (
-              <div className="absolute right-0 top-8 z-10 w-40 rounded-xl bg-white p-1 shadow-lg">
-                <button
-                  type="button"
-                  className="w-full rounded-lg px-3 py-2 text-left text-sm text-orange hover:bg-cream"
-                  onClick={async () => {
-                    await api.deleteRecipe(recipe.id);
-                    navigate("/");
-                  }}
-                >
-                  Delete recipe
-                </button>
               </div>
-            ) : null}
+            </div>
           </div>
         </div>
 
@@ -237,24 +244,27 @@ export function RecipePage() {
               <button
                 key={value}
                 type="button"
+                aria-label={`${value} star${value === 1 ? "" : "s"}`}
+                className="p-1 sm:p-0"
                 onClick={() =>
                   patch({ rating: recipe.rating === value ? null : value })
                 }
               >
                 <Star
                   size={18}
-                  className={
+                  className={`h-5 w-5 sm:h-[18px] sm:w-[18px] ${
                     recipe.rating && recipe.rating >= value
                       ? "fill-star text-star"
                       : "text-[#d9d4cc]"
-                  }
+                  }`}
                 />
               </button>
             ))}
             {recipe.rating ? (
               <button
                 type="button"
-                className="ml-1 text-muted"
+                aria-label="Clear rating"
+                className="ml-1 p-1 text-muted sm:p-0"
                 onClick={() => patch({ rating: null })}
               >
                 <X size={14} />
@@ -270,13 +280,13 @@ export function RecipePage() {
             if (note !== (recipe.notes ?? "")) patch({ notes: note });
           }}
           placeholder="Add note"
-          className="mt-3 w-full rounded-lg bg-[#f3f1ec] px-3 py-2.5 text-sm outline-none"
+          className="mt-3 w-full rounded-lg bg-[#f3f1ec] px-3 py-2.5 text-base outline-none sm:text-sm"
         />
       </section>
 
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <div className="space-y-4">
-          <section className="card p-5">
+          <section className="card p-4 sm:p-5">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="section-label">COOKBOOKS</h2>
               <Link to="/cookbooks" className="text-sm text-label hover:underline">
@@ -300,7 +310,7 @@ export function RecipePage() {
             </div>
           </section>
 
-          <section className="card p-5">
+          <section className="card p-4 sm:p-5">
             <h2 className="section-label">INGREDIENTS</h2>
             <div className="mt-3 flex items-center gap-2 text-sm">
               <RoundButton
@@ -319,7 +329,7 @@ export function RecipePage() {
               {groupBySection(recipe.ingredients).map((group) => (
                 <div key={group.name ?? "main"}>
                   {group.name ? (
-                    <h3 className="mb-3 font-serif text-3xl">{group.name}</h3>
+                    <h3 className="mb-3 font-serif text-2xl sm:text-3xl">{group.name}</h3>
                   ) : null}
                   <ul className="space-y-4">
                     {group.items.map((item) => (
@@ -336,21 +346,21 @@ export function RecipePage() {
           </section>
         </div>
 
-        <section className="card p-5">
+        <section className="card p-4 sm:p-5">
           <h2 className="section-label">INSTRUCTIONS</h2>
           <div className="mt-4 space-y-6">
             {groupBySection(recipe.instructions).map((group) => (
               <div key={group.name ?? "main"}>
                 {group.name ? (
-                  <h3 className="mb-3 font-serif text-3xl">{group.name}</h3>
+                  <h3 className="mb-3 font-serif text-2xl sm:text-3xl">{group.name}</h3>
                 ) : null}
-                <ol className="space-y-7">
+                <ol className="space-y-5 sm:space-y-7">
                   {group.items.map((step, index) => (
                     <li
                       key={step.id}
-                      className="flex gap-3 text-[22px] leading-9"
+                      className="flex gap-3 text-[19px] leading-8 sm:text-[22px] sm:leading-9"
                     >
-                      <span className="w-7 shrink-0 font-semibold text-muted">
+                      <span className="w-6 shrink-0 font-semibold text-muted sm:w-7">
                         {index + 1}
                       </span>
                       <InstructionText
@@ -369,7 +379,7 @@ export function RecipePage() {
       </div>
 
       {toast ? (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 rounded-full bg-ink px-4 py-2 text-sm text-white">
+        <div className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] left-1/2 z-40 -translate-x-1/2 whitespace-nowrap rounded-full bg-ink px-4 py-2 text-sm text-white md:bottom-6">
           {toast}
         </div>
       ) : null}
@@ -409,18 +419,21 @@ function IngredientRow({
 function IconButton({
   children,
   label,
+  className = "",
   onClick,
 }: {
   children: React.ReactNode;
   label: string;
+  className?: string;
   onClick: () => void;
 }) {
   return (
     <button
       type="button"
       title={label}
+      aria-label={label}
       onClick={onClick}
-      className="rounded-full p-2 hover:bg-cream"
+      className={`rounded-full p-2.5 hover:bg-cream sm:p-2 ${className}`}
     >
       {children}
     </button>
@@ -438,7 +451,7 @@ function RoundButton({
     <button
       type="button"
       onClick={onClick}
-      className="flex h-6 w-6 items-center justify-center rounded-full border border-black/10"
+      className="flex h-8 w-8 items-center justify-center rounded-full border border-black/10 sm:h-6 sm:w-6"
     >
       {children}
     </button>

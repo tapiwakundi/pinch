@@ -6,6 +6,8 @@ import { parseOptionalInt, parseOptionalNumber } from "../lib/format";
 import type { Ingredient, Instruction, Recipe } from "../lib/types";
 
 const field = "w-full rounded-lg bg-[#f3f1ec] px-3 py-2 outline-none";
+// Fields under a small label. 16px on phones, or iPhones zoom the page in when one is tapped.
+const smallField = `${field} mt-1 text-base sm:text-sm`;
 const inline =
   "min-w-0 bg-transparent px-0 py-0.5 outline-none placeholder:text-muted/45 focus:border-b focus:border-black/15";
 
@@ -193,15 +195,15 @@ export function RecipeEditor({ recipe, saving, onSave, onCancel }: Props) {
 
   return (
     <div>
-      <section className="card p-5">
-        <div className="flex items-start justify-between gap-3">
+      <section className="card p-4 sm:p-5">
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-start sm:justify-between">
           <input
             value={title}
             onChange={(event) => setTitle(event.target.value)}
             className={`${field} font-serif text-2xl`}
             placeholder="Recipe title"
           />
-          <div className="flex shrink-0 gap-2">
+          <div className="flex shrink-0 gap-2 self-end sm:self-auto">
             <button
               type="button"
               onClick={onCancel}
@@ -220,13 +222,13 @@ export function RecipeEditor({ recipe, saving, onSave, onCancel }: Props) {
           </div>
         </div>
 
-        <div className="mt-3 grid gap-2 sm:grid-cols-3">
+        <div className="mt-3 grid grid-cols-3 items-end gap-2">
           <label className="text-sm text-muted">
             Prep minutes
             <input
               value={prepTime}
               onChange={(event) => setPrepTime(event.target.value)}
-              className={`${field} mt-1`}
+              className={smallField}
               inputMode="numeric"
             />
           </label>
@@ -235,7 +237,7 @@ export function RecipeEditor({ recipe, saving, onSave, onCancel }: Props) {
             <input
               value={cookTime}
               onChange={(event) => setCookTime(event.target.value)}
-              className={`${field} mt-1`}
+              className={smallField}
               inputMode="numeric"
             />
           </label>
@@ -244,7 +246,7 @@ export function RecipeEditor({ recipe, saving, onSave, onCancel }: Props) {
             <input
               value={servings}
               onChange={(event) => setServings(event.target.value)}
-              className={`${field} mt-1`}
+              className={smallField}
               inputMode="numeric"
             />
           </label>
@@ -256,7 +258,7 @@ export function RecipeEditor({ recipe, saving, onSave, onCancel }: Props) {
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             rows={2}
-            className={`${field} mt-1 resize-y`}
+            className={`${smallField} resize-y`}
           />
         </label>
 
@@ -266,7 +268,7 @@ export function RecipeEditor({ recipe, saving, onSave, onCancel }: Props) {
             <input
               value={imageUrl}
               onChange={(event) => setImageUrl(event.target.value)}
-              className={`${field} mt-1`}
+              className={smallField}
             />
           </label>
           <label className="text-sm text-muted">
@@ -274,7 +276,7 @@ export function RecipeEditor({ recipe, saving, onSave, onCancel }: Props) {
             <input
               value={sourceUrl}
               onChange={(event) => setSourceUrl(event.target.value)}
-              className={`${field} mt-1`}
+              className={smallField}
             />
           </label>
         </div>
@@ -283,7 +285,7 @@ export function RecipeEditor({ recipe, saving, onSave, onCancel }: Props) {
       </section>
 
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-        <section className="card p-5">
+        <section className="card p-4 sm:p-5">
           <h2 className="section-label">INGREDIENTS</h2>
           <div className="mt-4 space-y-6">
             {ingredientGroups.map((group) => {
@@ -298,7 +300,7 @@ export function RecipeEditor({ recipe, saving, onSave, onCancel }: Props) {
                       )
                     }
                     placeholder="Section title"
-                    className="mb-1 w-full bg-transparent px-0 py-1 font-serif text-3xl outline-none placeholder:text-muted/40"
+                    className="mb-1 w-full bg-transparent px-0 py-1 font-serif text-2xl outline-none placeholder:text-muted/40 sm:text-3xl"
                   />
                   <ul>
                     {group.items.map((item) => (
@@ -349,7 +351,7 @@ export function RecipeEditor({ recipe, saving, onSave, onCancel }: Props) {
           </button>
         </section>
 
-        <section className="card p-5">
+        <section className="card p-4 sm:p-5">
           <h2 className="section-label">INSTRUCTIONS</h2>
           <p className="mt-2 text-sm text-muted">
             Highlight an ingredient with{" "}
@@ -376,7 +378,7 @@ export function RecipeEditor({ recipe, saving, onSave, onCancel }: Props) {
                   <ol className="space-y-3">
                     {group.items.map((item, index) => (
                       <li key={item.key} className="flex gap-2">
-                        <span className="w-7 shrink-0 pt-2 font-semibold text-muted">
+                        <span className="w-6 shrink-0 pt-2 font-semibold text-muted sm:w-7">
                           {index + 1}
                         </span>
                         <textarea
@@ -391,7 +393,7 @@ export function RecipeEditor({ recipe, saving, onSave, onCancel }: Props) {
                         />
                         <button
                           type="button"
-                          className="mt-2 text-muted hover:text-orange"
+                          className="-mr-1 mt-1 p-1 text-muted hover:text-orange"
                           onClick={() =>
                             setInstructionDrafts((items) =>
                               items.length === 1
@@ -478,7 +480,7 @@ function IngredientEditRow({
             />
             <button
               type="button"
-              className="ml-auto opacity-0 transition-opacity group-hover:opacity-100 hover:text-orange"
+              className="ml-auto p-1 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 hover:text-orange"
               onClick={onRemove}
               aria-label="Remove ingredient"
             >
@@ -496,14 +498,14 @@ function IngredientEditRow({
               value={item.note}
               onChange={(event) => onChange({ note: event.target.value })}
               placeholder="Note"
-              className={`${inline} flex-1 text-[15px] text-muted`}
+              className={`${inline} flex-1 text-base text-muted sm:text-[15px]`}
             />
             <label className="flex shrink-0 items-center gap-1 text-sm text-muted">
               <input
                 value={item.grams}
                 onChange={(event) => onChange({ grams: event.target.value })}
                 placeholder="—"
-                className={`${inline} w-12 text-right`}
+                className={`${inline} w-12 text-right text-base sm:text-sm`}
               />
               <span>g</span>
             </label>

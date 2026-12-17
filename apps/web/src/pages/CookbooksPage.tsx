@@ -37,7 +37,7 @@ export function CookbooksPage() {
           value={name}
           onChange={(event) => setName(event.target.value)}
           placeholder="New cookbook name"
-          className="flex-1 rounded-xl bg-white px-3 py-2 text-sm outline-none"
+          className="min-w-0 flex-1 rounded-xl bg-white px-3 py-2.5 text-base outline-none sm:py-2 sm:text-sm"
         />
         <button
           type="submit"

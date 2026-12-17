@@ -105,8 +105,8 @@ export function ImportModal({ open, onClose, onImported }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
-      <div className="card max-h-full w-full max-w-lg overflow-y-auto p-6">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/30 sm:items-center sm:p-4">
+      <div className="card max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-b-none p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:max-h-full sm:rounded-b-2xl sm:p-6">
         <div className="mb-4 flex items-start justify-between">
           <div>
             <h2 className="font-serif text-2xl">Add a recipe</h2>
@@ -118,7 +118,7 @@ export function ImportModal({ open, onClose, onImported }: Props) {
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="rounded-full p-1 text-muted hover:bg-cream"
+            className="-mr-1 rounded-full p-2 text-muted hover:bg-cream"
           >
             <X size={18} />
           </button>
@@ -132,7 +132,7 @@ export function ImportModal({ open, onClose, onImported }: Props) {
               onChange={(event) => setUrl(event.target.value)}
               placeholder="https://www.allrecipes.com/..."
               aria-label="Recipe link"
-              className="w-full bg-transparent text-sm outline-none"
+              className="w-full bg-transparent text-base outline-none sm:text-sm"
               type="url"
               required={!pasting}
             />
@@ -171,7 +171,7 @@ export function ImportModal({ open, onClose, onImported }: Props) {
                   placeholder="Paste the page here"
                   aria-label="Recipe page"
                   rows={3}
-                  className="w-full resize-none rounded-lg bg-white px-3 py-2 outline-none"
+                  className="w-full resize-none rounded-lg bg-white px-3 py-2 text-base outline-none sm:text-sm"
                 />
               )}
               <p className="text-xs text-muted">

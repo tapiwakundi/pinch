@@ -24,12 +24,13 @@ type Props = {
   onAdd: () => void;
 };
 
+/** Tablets and computers. Phones get MobileTopBar and MobileTabBar instead. */
 export function Sidebar({ onAdd }: Props) {
   const [expanded, setExpanded] = useState(true);
 
   return (
     <aside
-      className={`sticky top-0 flex h-screen shrink-0 flex-col border-r border-black/5 bg-cream py-4 transition-[width] duration-200 ${
+      className={`sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-black/5 bg-cream py-4 transition-[width] duration-200 md:flex ${
         expanded ? "w-56 px-3" : "w-16 items-center px-2"
       }`}
     >

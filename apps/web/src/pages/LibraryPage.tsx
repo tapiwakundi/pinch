@@ -26,8 +26,8 @@ export function LibraryPage() {
 
   if (!recipes.length) {
     return (
-      <div className="mx-auto mt-20 max-w-xl text-center">
-        <h1 className="font-serif text-4xl">Your cookbook is empty</h1>
+      <div className="mx-auto mt-10 max-w-xl text-center sm:mt-20">
+        <h1 className="font-serif text-3xl sm:text-4xl">Your cookbook is empty</h1>
         <p className="mt-3 text-muted">
           Paste a recipe link and Pinch will extract the ingredients and steps.
         </p>
@@ -45,8 +45,8 @@ export function LibraryPage() {
 
   return (
     <div>
-      <h1 className="mb-5 font-serif text-3xl">Recipes</h1>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <h1 className="mb-4 font-serif text-3xl sm:mb-5">Recipes</h1>
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
         {recipes.map((recipe) => (
           <Link
             key={recipe.id}
@@ -62,8 +62,10 @@ export function LibraryPage() {
                 />
               ) : null}
             </div>
-            <div className="p-4">
-              <h2 className="font-serif text-xl leading-snug">{recipe.title}</h2>
+            <div className="p-3 sm:p-4">
+              <h2 className="line-clamp-3 font-serif text-base leading-snug sm:line-clamp-none sm:text-xl">
+                {recipe.title}
+              </h2>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {(recipe.cookbooks ?? []).map((book) => (
                   <span

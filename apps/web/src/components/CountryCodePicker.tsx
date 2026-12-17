@@ -140,7 +140,7 @@ export function CountryCodePicker({
         >
           <input
             ref={searchRef}
-            className="border-b border-black/10 px-3.5 py-3 text-sm outline-none"
+            className="border-b border-black/10 px-3.5 py-3 text-base outline-none sm:text-sm"
             type="search"
             placeholder="Search country or code"
             value={query}

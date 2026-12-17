@@ -24,7 +24,7 @@ export function MealPlanPage() {
         {days.map((date) => {
           const dayItems = items.filter((item) => item.date === date);
           return (
-            <section key={date} className="card min-h-40 p-4">
+            <section key={date} className="card p-4 md:min-h-40">
               <h2 className="text-sm font-semibold">
                 {new Date(`${date}T12:00:00`).toLocaleDateString(undefined, {
                   weekday: "long",
@@ -46,7 +46,7 @@ export function MealPlanPage() {
                     </Link>
                     <button
                       type="button"
-                      className="text-muted hover:text-orange"
+                      className="shrink-0 text-muted hover:text-orange"
                       onClick={async () => {
                         await api.removeMealPlan(item.id);
                         await load();
